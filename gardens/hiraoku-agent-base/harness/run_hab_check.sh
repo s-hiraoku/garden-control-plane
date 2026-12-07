@@ -1,0 +1,45 @@
+#!/usr/bin/env sh
+set -eu
+
+mode="${1:-}"
+if [ -z "$mode" ]; then
+  echo "usage: run_hab_check.sh <toolchain|relay-e2e|typecheck-and-test>" >&2
+  exit 2
+fi
+
+# Resolve Node & npm versions matching .node-version / packageManager when running locally via Volta
+if [ -f ".node-version" ]; then
+  req_node="$(tr -d '[:space:]' < .node-version)"
+  volta_node="$HOME/.volta/tools/image/node/$req_node/bin"
+  if [ -d "$volta_node" ]; then
+    PATH="$volta_node:$PATH"
+  fi
+fi
+if [ -f "package.json" ]; then
+  req_npm="$(python3 -c 'import json; pm=json.load(open("package.json")).get("packageManager",""); print(pm.split("@",1)[1] if pm.startswith("npm@") else "")' 2>/dev/null || true)"
+  if [ -n "$req_npm" ] && [ -d "$HOME/.volta/tools/image/npm/$req_npm/bin" ]; then
+    PATH="$HOME/.volta/tools/image/npm/$req_npm/bin:$PATH"
+  fi
+fi
+export PATH
+
+case "$mode" in
+  toolchain)
+    node .garden/harness/check-toolchain.mjs
+    ;;
+  relay-e2e)
+    [ -d "node_modules" ] || npm ci --no-audit --no-fund
+    node .garden/harness/verify-relay.mjs
+    ;;
+  typecheck-and-test)
+    [ -d "node_modules" ] || npm ci --no-audit --no-fund
+    npm run typecheck
+    npm run test:hab-mvp
+    npm run test:hab-integration
+    npm run test:communication-boundary
+    ;;
+  *)
+    echo "unknown mode: $mode" >&2
+    exit 2
+    ;;
+esac
