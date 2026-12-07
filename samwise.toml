@@ -1,0 +1,16 @@
+# Samwise Gardening Configuration (hiraoku-hub)
+# Managed via hirastack's samwise-getting-started / samwise-gardening skills.
+
+[schedule]
+cron = "0 9 * * 1"
+timezone = "Asia/Tokyo"
+description = "Weekly Monday 09:00 JST read-only PR scan and gardening offer"
+
+[repos]
+targets = [
+  "s-hiraoku/hiraoku-agent-base",
+  "s-hiraoku/hirastack",
+  "s-hiraoku/kobitokey-studio",
+  "s-hiraoku/shift-log",
+  "s-hiraoku/hiraoku-software-garden",
+]
