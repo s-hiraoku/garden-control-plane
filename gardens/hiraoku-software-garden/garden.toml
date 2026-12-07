@@ -1,0 +1,48 @@
+schema_version = 1
+
+[template]
+name = "cli"
+version = 2
+
+[common_harness]
+name = "pstack"
+ref = "7a583913eb1b8d1a0ee76753d1a2cf072e7b54f9"
+
+[target_harness]
+name = "hiraoku-software-garden-external-harness"
+version = 1
+
+[spec]
+paths = ["specs/hiraoku-software-garden.md"]
+approval_branch = "main"
+
+[delegation]
+mode = "observe_only"
+allowed_paths = []
+forbidden_paths = [".garden/**", ".github/workflows/**"]
+max_retries = 0
+max_duration_sec = 900
+max_cost_usd = 0.0
+
+[checks.formal_verify]
+kind = "check"
+command = ["sh", "-c", "\"$GARDEN_DIR/harness/run_nursery_check.sh\" formal-verify"]
+timeout_sec = 180
+covers = ["INV-001"]
+required_evidence = ["formal.json"]
+status = "active"
+
+[checks.template_gate]
+kind = "check"
+command = ["sh", "-c", "\"$GARDEN_DIR/harness/run_nursery_check.sh\" template-gate"]
+timeout_sec = 180
+covers = ["AC-002"]
+required_evidence = ["template-gate.json"]
+status = "active"
+
+[checks.unit_tests]
+kind = "check"
+command = ["sh", "-c", "\"$GARDEN_DIR/harness/run_nursery_check.sh\" unit-tests"]
+timeout_sec = 420
+covers = ["AC-001"]
+status = "active"

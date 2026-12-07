@@ -32,3 +32,10 @@ mode = "external"
 remote = "https://github.com/s-hiraoku/shift-log.git"
 description = "ShiftLog: 許可制アクティビティ記憶 API・MCP・Web モノレポ"
 garden_dir = "gardens/shift-log"
+
+
+[repositories.hiraoku-software-garden]
+mode = "external"
+remote = "https://github.com/s-hiraoku/hiraoku-software-garden.git"
+description = "Software Garden ナーサリー本体（固定リリース版による外部独立検証）"
+garden_dir = "gardens/hiraoku-software-garden"
