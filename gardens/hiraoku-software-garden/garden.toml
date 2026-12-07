@@ -51,7 +51,8 @@ status = "active"
 [agents.antigravity]
 adapter = "antigravity"
 command = ["agy", "--sandbox", "--dangerously-skip-permissions", "--new-project", "--output-format", "text", "-p", "{prompt}"]
-timeout_sec = 240
+# 実装タスク（複数コマンド＋テスト＋ドキュメント）は 240 秒では終わらないため、既定値の 600 秒に戻す（Issue #65 のタイムアウト）
+timeout_sec = 600
 max_cost_usd = 1.5
 
 [agents.codex]
