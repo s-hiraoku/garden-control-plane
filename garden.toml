@@ -1,0 +1,13 @@
+# Software Garden Control Plane catalog
+[hub]
+id = "hiraoku-hub"
+nursery_ref = "v0.4.1"
+
+[repositories]
+
+
+[repositories.skill-check]
+mode = "external"
+remote = "https://github.com/s-hiraoku/skill-check.git"
+description = "SkillCheck: Agent Skills 品質検証・レーティング Next.js アプリ"
+garden_dir = "gardens/skill-check"

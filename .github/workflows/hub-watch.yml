@@ -1,0 +1,80 @@
+name: Garden Control Plane Watch
+
+on:
+  schedule:
+    - cron: '0 * * * *'
+  workflow_dispatch:
+    inputs:
+      repo:
+        description: 'Optional repository ID to watch (empty = all registered targets)'
+        required: false
+        default: ''
+      flow:
+        description: 'Flow name to execute (default: verify)'
+        required: false
+        default: 'verify'
+      post_commit_status:
+        description: 'Post GitHub Commit Status back to target repositories'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: garden-hub-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout control plane
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Checkout Nursery CLI
+        uses: actions/checkout@v4
+        with:
+          repository: s-hiraoku/hiraoku-software-garden
+          ref: v0.4.1
+          path: .garden/nursery-cli
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Fleet status snapshot
+        run: |
+          python3 .garden/nursery-cli/garden.py --catalog garden.toml status --no-self --skip-network --json || true
+
+      - name: Run External verification across Control Plane targets
+        env:
+          WATCH_REPO: ${{ inputs.repo }}
+          WATCH_FLOW: ${{ inputs.flow || 'verify' }}
+          POST_COMMIT_STATUS: ${{ inputs.post_commit_status || vars.GARDEN_POST_COMMIT_STATUS || 'false' }}
+          GH_TOKEN: ${{ secrets.GARDEN_TARGET_TOKEN || github.token }}
+        run: |
+          if [ -n "$GH_TOKEN" ]; then
+            gh auth setup-git || true
+          fi
+          ARGS=(--catalog garden.toml hub watch "--flow=$WATCH_FLOW" --json)
+          if [ -n "$WATCH_REPO" ]; then
+            ARGS+=("--repo=$WATCH_REPO")
+          fi
+          if [ "$POST_COMMIT_STATUS" = "true" ]; then
+            ARGS+=(--post-commit-status)
+          fi
+          python3 .garden/nursery-cli/garden.py "${ARGS[@]}"
+
+      - name: Upload External run artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: garden-hub-watch-runs
+          path: gardens/*/runs/
+          if-no-files-found: ignore
+          retention-days: 30

@@ -1,0 +1,5 @@
+.garden/runs/
+.garden/worktrees/
+.garden/clones/
+.garden/nursery-cli/
+gardens/*/runs/
