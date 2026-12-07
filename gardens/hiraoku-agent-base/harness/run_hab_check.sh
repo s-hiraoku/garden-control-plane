@@ -7,18 +7,22 @@ if [ -z "$mode" ]; then
   exit 2
 fi
 
-# Resolve Node & npm versions matching .node-version / packageManager when running locally via Volta
-if [ -f ".node-version" ]; then
-  req_node="$(tr -d '[:space:]' < .node-version)"
-  volta_node="$HOME/.volta/tools/image/node/$req_node/bin"
-  if [ -d "$volta_node" ]; then
-    PATH="$volta_node:$PATH"
+# Resolve Node & npm versions matching .node-version / packageManager (Actions or local Volta)
+if [ -n "${GARDEN_NODE26_BIN:-}" ] && [ -d "${GARDEN_NODE26_BIN}" ]; then
+  PATH="$GARDEN_NODE26_BIN:$PATH"
+else
+  if [ -f ".node-version" ]; then
+    req_node="$(tr -d '[:space:]' < .node-version)"
+    volta_node="$HOME/.volta/tools/image/node/$req_node/bin"
+    if [ -d "$volta_node" ]; then
+      PATH="$volta_node:$PATH"
+    fi
   fi
-fi
-if [ -f "package.json" ]; then
-  req_npm="$(python3 -c 'import json; pm=json.load(open("package.json")).get("packageManager",""); print(pm.split("@",1)[1] if pm.startswith("npm@") else "")' 2>/dev/null || true)"
-  if [ -n "$req_npm" ] && [ -d "$HOME/.volta/tools/image/npm/$req_npm/bin" ]; then
-    PATH="$HOME/.volta/tools/image/npm/$req_npm/bin:$PATH"
+  if [ -f "package.json" ]; then
+    req_npm="$(python3 -c 'import json; pm=json.load(open("package.json")).get("packageManager",""); print(pm.split("@",1)[1] if pm.startswith("npm@") else "")' 2>/dev/null || true)"
+    if [ -n "$req_npm" ] && [ -d "$HOME/.volta/tools/image/npm/$req_npm/bin" ]; then
+      PATH="$HOME/.volta/tools/image/npm/$req_npm/bin:$PATH"
+    fi
   fi
 fi
 export PATH

@@ -1,0 +1,47 @@
+schema_version = 1
+
+[template]
+name = "cli"
+version = 2
+
+[common_harness]
+name = "pstack"
+ref = "7a583913eb1b8d1a0ee76753d1a2cf072e7b54f9"
+
+[target_harness]
+name = "hirastack-external-harness"
+version = 1
+
+[spec]
+paths = ["specs/hirastack.md"]
+approval_branch = "main"
+
+[delegation]
+mode = "observe_only"
+allowed_paths = []
+forbidden_paths = [".garden/**", ".github/workflows/**"]
+max_retries = 0
+max_duration_sec = 600
+max_cost_usd = 0.0
+
+[checks.zero_pollution]
+kind = "check"
+command = ["sh", "-c", "\"$GARDEN_DIR/harness/run_hirastack_check.sh\" zero-pollution"]
+timeout_sec = 60
+covers = ["INV-001"]
+status = "active"
+
+[checks.contract_audit]
+kind = "check"
+command = ["sh", "-c", "\"$GARDEN_DIR/harness/run_hirastack_check.sh\" audit"]
+timeout_sec = 180
+covers = ["AC-001"]
+status = "active"
+
+[checks.self_proof]
+kind = "check"
+command = ["sh", "-c", "\"$GARDEN_DIR/harness/run_hirastack_check.sh\" self-proof"]
+timeout_sec = 300
+covers = ["AC-002"]
+required_evidence = ["hirastack-proof/report.json"]
+status = "active"

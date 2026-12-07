@@ -1,19 +1,20 @@
 # Garden Control Plane (`hiraoku-hub`)
 
-`s-hiraoku/hiraoku-software-garden` (`v0.4.1`) の外部コントロールプレーンリポジトリです。対象リポジトリに `.garden/` やワークフローを追加せず（External モード）、承認済み仕様・検証ハーネス・実行履歴を一元管理します。
+`s-hiraoku/hiraoku-software-garden` (`v0.4.1`) の外部コントロールプレーンリポジトリです。複数リポジトリの承認済み仕様・検証ハーネス・実行履歴を一元管理し、対象リポジトリを汚さずに External モードで継続検証します。
 
-## 構成
+## 登録リポジトリ
 
-- `garden.toml`: 対象リポジトリのカタログ（`[hub].id = "hiraoku-hub"`）
-- `gardens/<repo-id>/`: 各対象リポジトリの `garden.toml`・`specs/`・`harness/`・`interventions/`
-- `.github/workflows/hub-watch.yml`: 定期および手動の External 一括検証ワークフロー
+- `hiraoku-agent-base` (`s-hiraoku/hiraoku-agent-base` — Node 26.14.0 / npm 12.2.3)
+- `hirastack` (`s-hiraoku/hirastack` — Python 3.11+・`.garden/` 無汚染)
+- `kobitokey-studio` (`s-hiraoku/kobitokey-studio` — Node 24 / Vite / Vitest)
+- `shift-log` (`s-hiraoku/shift-log` — Node 24 / pnpm モノレポ)
 
 ## 手元での実行例
 
 ```sh
-# 状態サマリ
+# 4 リポジトリ横断の状態サマリ
 garden --catalog garden.toml status --no-self --skip-network --json
 
-# 対象リポジトリのクリーン隔離クローン同期＋検証
+# 全対象リポジトリのクリーン隔離クローン同期＋検証
 garden --catalog garden.toml hub watch --flow verify --json
 ```
