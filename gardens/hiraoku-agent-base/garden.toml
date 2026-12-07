@@ -17,12 +17,13 @@ paths = ["specs/hiraoku-agent-base.md"]
 approval_branch = "main"
 
 [delegation]
-mode = "observe_only"
-allowed_paths = []
-forbidden_paths = [".garden/**", ".github/workflows/**"]
-max_retries = 0
-max_duration_sec = 600
-max_cost_usd = 0.0
+mode = "propose_pr"
+allowed_paths = ["src/**", "test/**"]
+forbidden_paths = [".garden/**", "docs/specs/**", ".github/workflows/**", "scripts/**"]
+max_retries = 2
+max_duration_sec = 900
+max_cost_usd = 2.0
+require_checks = ["toolchain", "relay_e2e", "typecheck_and_test"]
 
 [checks.toolchain]
 kind = "check"
@@ -46,3 +47,24 @@ command = ["sh", "-c", "\"$GARDEN_DIR/harness/run_hab_check.sh\" typecheck-and-t
 timeout_sec = 300
 covers = ["AC-003"]
 status = "active"
+
+[agents.antigravity]
+adapter = "antigravity"
+command = ["agy", "--sandbox", "--dangerously-skip-permissions", "--new-project", "--output-format", "text", "-p", "{prompt}"]
+timeout_sec = 240
+max_cost_usd = 1.5
+
+[agents.codex]
+adapter = "codex"
+command = ["codex", "exec", "--ignore-user-config", "--sandbox", "workspace-write", "--ephemeral", "--color", "never", "-"]
+timeout_sec = 180
+max_cost_usd = 1.5
+
+[agents.claude]
+adapter = "claude"
+command = ["claude", "-p", "--output-format", "json", "--permission-mode", "acceptEdits", "--max-turns", "12"]
+timeout_sec = 180
+max_cost_usd = 1.5
+
+[workflow]
+default_agent = "antigravity"

@@ -1,21 +1,41 @@
 # Garden Control Plane (`hiraoku-hub`)
 
-`s-hiraoku/hiraoku-software-garden` (`v0.4.1`) の外部コントロールプレーンリポジトリです。複数リポジトリの承認済み仕様・検証ハーネス・実行履歴を一元管理し、対象リポジトリを汚さずに External モードで継続検証します。
+`s-hiraoku/hiraoku-software-garden` (`v0.4.1`) の外部コントロールプレーンリポジトリです。5 リポジトリの承認済み仕様・検証ハーネス・実行履歴を一元管理し、External モードで継続検証および Issue 起点の `propose_pr` 自律育成を行います。
 
-## 登録リポジトリ（5 件）
+## 登録リポジトリ（5 件・すべて `propose_pr` 対応）
 
-- `hiraoku-agent-base` (`s-hiraoku/hiraoku-agent-base` — Node 26.14.0 / npm 12.2.3)
-- `hirastack` (`s-hiraoku/hirastack` — Python 3.11+・`.garden/` 無汚染)
-- `kobitokey-studio` (`s-hiraoku/kobitokey-studio` — Node 24 / Vite / Vitest)
-- `shift-log` (`s-hiraoku/shift-log` — Node 24 / pnpm モノレポ)
-- `hiraoku-software-garden` (`s-hiraoku/hiraoku-software-garden` — Python 3.11+・リリース固定版によるナーサリー本体の外部独立検証)
+| repo | 対象 | 許可パス (`allowed_paths`) | 既定エージェント |
+| --- | --- | --- | --- |
+| `hiraoku-agent-base` | `s-hiraoku/hiraoku-agent-base` | `src/**`, `test/**` | `antigravity` (`codex` / `claude` 併設) |
+| `hirastack` | `s-hiraoku/hirastack` | `hirastack/**`, `tests/**` | `antigravity` (`codex` / `claude` 併設) |
+| `kobitokey-studio` | `s-hiraoku/kobitokey-studio` | `src/**` | `antigravity` (`codex` / `claude` 併設) |
+| `shift-log` | `s-hiraoku/shift-log` | `apps/**`, `packages/**`, `services/**` | `antigravity` (`codex` / `claude` 併設) |
+| `hiraoku-software-garden` | `s-hiraoku/hiraoku-software-garden` | `src/**`, `tests/**`, `docs/**`, `templates/**` | `antigravity` (`codex` / `claude` 併設) |
 
-## 手元での実行例
+- 毎時の `hub-watch.yml` は `verify`（常に `observe_only`）のみを実行するため、Issue に `garden:ready` を付けてワーカーを起動しない限りコード変更や PR 作成は起きません。
+
+## 1. Commit Status 書き戻しの有効化
+
+リポジトリ変数 `GARDEN_POST_COMMIT_STATUS=true` を設定済みです。対象リポジトリへ Commit Status（`garden/hiraoku-hub/verify`）を書き戻すには、`Commit statuses: Read and write` + `Contents: Read` 権限を持つ Fine-grained PAT を `GARDEN_TARGET_TOKEN` シークレットへ登録してください：
 
 ```sh
-# 5 リポジトリ横断の状態サマリ
+gh secret set GARDEN_TARGET_TOKEN --repo s-hiraoku/garden-control-plane
+```
+
+## 2. Issue 起点の自律育成（`garden work` / `garden worker`）
+
+対象リポジトリで Issue を作成し **`garden:ready`** ラベルを付けたうえで、手元から実行します：
+
+```sh
+# 状態サマリ（全 5 リポジトリ）
 garden --catalog garden.toml status --no-self --skip-network --json
 
-# 全対象リポジトリのクリーン隔離クローン同期＋検証
-garden --catalog garden.toml hub watch --flow verify --json
+# 対象リポジトリの garden:ready Issue をドライラン確認
+garden --catalog garden.toml worker --clean-clone-cache .garden/clones --dry-run --once --json
+
+# 1 巡だけ garden:ready Issue を自動実装 → PR 提案（propose_pr）
+garden --catalog garden.toml worker --clean-clone-cache .garden/clones --once --flow implement --json
+
+# 特定 Issue を直接実行する場合
+garden --catalog garden.toml work --repo hiraoku-agent-base --issue <番号> --flow implement
 ```

@@ -74,6 +74,7 @@ jobs:
           WATCH_REPO: ${{ inputs.repo }}
           WATCH_FLOW: ${{ inputs.flow || 'verify' }}
           POST_COMMIT_STATUS: ${{ inputs.post_commit_status || vars.GARDEN_POST_COMMIT_STATUS || 'false' }}
+          HAS_TARGET_TOKEN: ${{ secrets.GARDEN_TARGET_TOKEN != '' }}
           GH_TOKEN: ${{ secrets.GARDEN_TARGET_TOKEN || github.token }}
         run: |
           if [ -n "$GH_TOKEN" ]; then
@@ -84,7 +85,11 @@ jobs:
             ARGS+=("--repo=$WATCH_REPO")
           fi
           if [ "$POST_COMMIT_STATUS" = "true" ]; then
-            ARGS+=(--post-commit-status)
+            if [ "$HAS_TARGET_TOKEN" = "true" ]; then
+              ARGS+=(--post-commit-status)
+            else
+              echo "::warning::GARDEN_POST_COMMIT_STATUS is true, but secrets.GARDEN_TARGET_TOKEN is not set yet; skipping --post-commit-status." >&2
+            fi
           fi
           python3 .garden/nursery-cli/garden.py "${ARGS[@]}"
 
