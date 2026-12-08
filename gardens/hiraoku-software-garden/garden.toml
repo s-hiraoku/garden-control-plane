@@ -58,7 +58,8 @@ max_cost_usd = 1.5
 [agents.codex]
 adapter = "codex"
 command = ["codex", "exec", "--ignore-user-config", "--sandbox", "workspace-write", "--ephemeral", "--color", "never", "-"]
-timeout_sec = 180
+# 既定エージェントとして実装タスクを担うため antigravity と同じ 600 秒にそろえる
+timeout_sec = 600
 max_cost_usd = 1.5
 
 [agents.claude]
@@ -68,4 +69,8 @@ timeout_sec = 180
 max_cost_usd = 1.5
 
 [workflow]
-default_agent = "antigravity"
+# antigravity は Issue #65 で、テストをバックグラウンドで起動したあと
+# 「root agent idle; waiting for 1 background task(s) to finish」のまま上限まで戻らなかった
+# （240 秒・600 秒とも上限ちょうどで打ち切り。テスト自体は数秒で終わる）。
+# 原因が分かるまで、このガーデンだけ codex を既定にする。
+default_agent = "codex"
