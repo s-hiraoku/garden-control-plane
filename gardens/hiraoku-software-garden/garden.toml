@@ -58,19 +58,28 @@ max_cost_usd = 1.5
 [agents.codex]
 adapter = "codex"
 command = ["codex", "exec", "--ignore-user-config", "--sandbox", "workspace-write", "--ephemeral", "--color", "never", "-"]
-# 既定エージェントとして実装タスクを担うため antigravity と同じ 600 秒にそろえる
-timeout_sec = 600
+timeout_sec = 180
 max_cost_usd = 1.5
 
 [agents.claude]
 adapter = "claude"
-command = ["claude", "-p", "--output-format", "json", "--permission-mode", "acceptEdits", "--max-turns", "12"]
-timeout_sec = 180
+# 既定エージェントとして実装タスクを担うための設定（Issue #65）。
+# - acceptEdits だけでは -p 実行でテストを回せないため、テスト実行と読み取り専用の git だけを許可する
+# - 調査・実装・テストで 12 ターンでは足りないため 40 に増やす
+# - タイムアウトは antigravity と同じ 600 秒にそろえる
+command = [
+  "claude", "-p", "--output-format", "json",
+  "--model", "sonnet",
+  "--permission-mode", "acceptEdits",
+  "--allowedTools", "Read,Edit,Write,Glob,Grep,Bash(python3 -m unittest:*),Bash(PYTHONPATH=src python3 -m unittest:*),Bash(python3 test_garden.py:*),Bash(git diff:*),Bash(git status:*)",
+  "--max-turns", "40",
+]
+timeout_sec = 600
 max_cost_usd = 1.5
 
 [workflow]
 # antigravity は Issue #65 で、テストをバックグラウンドで起動したあと
 # 「root agent idle; waiting for 1 background task(s) to finish」のまま上限まで戻らなかった
 # （240 秒・600 秒とも上限ちょうどで打ち切り。テスト自体は数秒で終わる）。
-# 原因が分かるまで、このガーデンだけ codex を既定にする。
-default_agent = "codex"
+# 原因が分かるまで、このガーデンだけ Claude Code を既定にする。
+default_agent = "claude"
