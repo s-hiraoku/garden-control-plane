@@ -27,6 +27,7 @@ require_checks = ["toolchain", "frontend_verify"]
 
 [checks.toolchain]
 kind = "check"
+env_allow = ["GARDEN_NODE24_BIN"]
 command = ["sh", "-c", "\"$GARDEN_DIR/harness/run_kobitokey_check.sh\" toolchain"]
 timeout_sec = 300
 covers = ["AC-001"]
@@ -36,6 +37,7 @@ status = "active"
 
 [checks.frontend_verify]
 kind = "check"
+env_allow = ["GARDEN_NODE24_BIN"]
 command = ["sh", "-c", "\"$GARDEN_DIR/harness/run_kobitokey_check.sh\" frontend-verify"]
 timeout_sec = 300
 covers = ["AC-002", "INV-001"]

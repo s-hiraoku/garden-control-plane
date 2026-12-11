@@ -27,6 +27,7 @@ require_checks = ["toolchain", "relay_e2e", "typecheck_and_test"]
 
 [checks.toolchain]
 kind = "check"
+env_allow = ["GARDEN_NODE26_BIN"]
 command = ["sh", "-c", "\"$GARDEN_DIR/harness/run_hab_check.sh\" toolchain"]
 timeout_sec = 300
 covers = ["AC-001"]
@@ -34,6 +35,7 @@ status = "active"
 
 [checks.relay_e2e]
 kind = "check"
+env_allow = ["GARDEN_NODE26_BIN"]
 command = ["sh", "-c", "\"$GARDEN_DIR/harness/run_hab_check.sh\" relay-e2e"]
 timeout_sec = 180
 covers = ["AC-002", "INV-001"]
@@ -43,6 +45,7 @@ status = "active"
 
 [checks.typecheck_and_test]
 kind = "check"
+env_allow = ["GARDEN_NODE26_BIN"]
 command = ["sh", "-c", "\"$GARDEN_DIR/harness/run_hab_check.sh\" typecheck-and-test"]
 timeout_sec = 300
 covers = ["AC-003"]

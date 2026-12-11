@@ -1,6 +1,13 @@
 name: Garden Control Plane Watch
 
 on:
+  pull_request:
+    paths:
+      - 'garden.toml'
+      - 'gardens/**/garden.toml'
+      - 'gardens/**/harness/**'
+      - 'scripts/check_runtime.py'
+      - '.github/workflows/hub-watch.yml'
   schedule:
     - cron: '0 * * * *'
   workflow_dispatch:
@@ -23,7 +30,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: garden-hub-watch
+  group: garden-hub-watch${{ github.event.pull_request.number }}
   cancel-in-progress: false
 
 jobs:
@@ -33,13 +40,15 @@ jobs:
       - name: Checkout control plane
         uses: actions/checkout@v4
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Checkout Nursery CLI
         uses: actions/checkout@v4
         with:
+          persist-credentials: false
           repository: s-hiraoku/hiraoku-software-garden
-          ref: v0.5.0
+          ref: v0.6.0
           path: .garden/nursery-cli
 
       - name: Set up Python
@@ -65,11 +74,19 @@ jobs:
           npm install -g npm@12.2.3
           echo "GARDEN_NODE26_BIN=$(dirname "$(which node)")" >> "$GITHUB_ENV"
 
+      - name: Verify catalog, Nursery version and Node runtimes
+        if: github.event_name == 'pull_request'
+        env:
+          PYTHONPATH: .garden/nursery-cli/src
+        run: python3 scripts/check_runtime.py
+
       - name: Fleet status snapshot
+        if: github.event_name != 'pull_request'
         run: |
           python3 .garden/nursery-cli/garden.py --catalog garden.toml status --no-self --skip-network --json || true
 
       - name: Run External verification across Control Plane targets
+        if: github.event_name != 'pull_request'
         env:
           WATCH_REPO: ${{ inputs.repo }}
           WATCH_FLOW: ${{ inputs.flow || 'verify' }}
@@ -94,7 +111,7 @@ jobs:
           python3 .garden/nursery-cli/garden.py "${ARGS[@]}"
 
       - name: Upload External run artifacts
-        if: always()
+        if: always() && github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: garden-hub-watch-runs
