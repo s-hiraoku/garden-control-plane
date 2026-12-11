@@ -1,7 +1,22 @@
 # Software Garden Control Plane catalog
 [hub]
 id = "hiraoku-hub"
-nursery_ref = "v0.4.1"
+nursery_ref = "v0.6.0"
+
+# クラウドワーカー（MVP-11）。worker.yml が承認ブランチ上のこの設定を読む。
+[worker]
+runner_id = "cloud-ci"
+max_runtime_sec = 3600          # worker.yml の timeout-minutes と合わせる
+max_issues_per_run = 1
+max_prs_per_run = 5
+daily_cost_usd = 10.0
+daily_max_runs = 6              # 契約の枠で動かすため少なめにする
+trusted_reviewers = []
+
+[worker.state]
+backend = "git_branch"
+repository = "s-hiraoku/garden-state"
+branch = "garden-state"
 
 [repositories]
 
