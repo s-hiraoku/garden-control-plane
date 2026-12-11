@@ -1,6 +1,6 @@
 # Garden Control Plane (`hiraoku-hub`)
 
-`s-hiraoku/hiraoku-software-garden` (`v0.4.1`) の外部コントロールプレーンリポジトリです。5 リポジトリの承認済み仕様・検証ハーネス・実行履歴を一元管理し、External モードで継続検証および Issue 起点の `propose_pr` 自律育成を行います。
+`s-hiraoku/hiraoku-software-garden` (`v0.5.0`) の外部コントロールプレーンリポジトリです。5 リポジトリの承認済み仕様・検証ハーネス・実行履歴を一元管理し、External モードで継続検証および Issue 起点の `propose_pr` 自律育成を行います。
 
 ## 登録リポジトリ（5 件・すべて `propose_pr` 対応）
 
