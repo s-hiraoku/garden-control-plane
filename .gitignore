@@ -3,3 +3,4 @@
 .garden/clones/
 .garden/nursery-cli/
 gardens/*/runs/
+__pycache__/
