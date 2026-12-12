@@ -1,7 +1,7 @@
 # Software Garden Control Plane catalog
 [hub]
 id = "hiraoku-hub"
-nursery_ref = "v0.4.1"
+nursery_ref = "v0.6.0"
 
 [repositories]
 

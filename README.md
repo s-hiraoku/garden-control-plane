@@ -1,6 +1,6 @@
 # Garden Control Plane (`hiraoku-hub`)
 
-`s-hiraoku/hiraoku-software-garden` (`v0.5.0`) の外部コントロールプレーンリポジトリです。5 リポジトリの承認済み仕様・検証ハーネス・実行履歴を一元管理し、External モードで継続検証および Issue 起点の `propose_pr` 自律育成を行います。
+`s-hiraoku/hiraoku-software-garden` (`v0.6.0`) の外部コントロールプレーンリポジトリです。5 リポジトリの承認済み仕様・検証ハーネス・実行履歴を一元管理し、External モードで継続検証および Issue 起点の `propose_pr` 自律育成を行います。
 
 ## 登録リポジトリ（5 件・すべて `propose_pr` 対応）
 
@@ -13,6 +13,12 @@
 | `hiraoku-software-garden` | `s-hiraoku/hiraoku-software-garden` | `src/**`, `tests/**`, `docs/**`, `templates/**` | `antigravity` (`codex` / `claude` 併設) |
 
 - 毎時の `hub-watch.yml` は `verify`（常に `observe_only`）のみを実行するため、Issue に `garden:ready` を付けてワーカーを起動しない限りコード変更や PR 作成は起きません。
+
+## ナーサリーと実行環境の更新
+
+`garden.toml` の `[hub].nursery_ref` と `.github/workflows/hub-watch.yml` の Nursery CLI の `ref` を同時に更新します。各 Node.js チェックは、使用する版に対応する変数だけを `env_allow` で受け取ります。
+
+設定やハーネスを変更する PR では、対象リポジトリに接続せずに全定義を読み、実際のチェック起動処理とラッパーを通して Node.js と npm の版を記録します。定期実行と手動実行では引き続き実対象を検証します。クラウドワーカーを追加する PR では、ワークフローの Nursery CLI の版をカタログにそろえ、対象が宣言した Node.js の版を準備して `GARDEN_NODE*_BIN` を設定します。
 
 ## 1. Commit Status 書き戻しの有効化
 
