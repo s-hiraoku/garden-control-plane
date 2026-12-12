@@ -31,6 +31,9 @@ concurrency:
   group: garden-worker-hiraoku-hub
   cancel-in-progress: false
 
+env:
+  GARDEN_NPM26_VERSION: "12.2.3"
+
 jobs:
   worker:
     runs-on: ubuntu-latest
@@ -55,14 +58,30 @@ jobs:
         with:
           python-version: '3.12'
 
-      # Agent CLIs: set repository variable GARDEN_AGENT_NPM_PACKAGES
-      # (e.g. '@anthropic-ai/claude-code') to install them on the runner.
-      - name: Set up Node.js for agent CLIs
-        if: ${{ vars.GARDEN_AGENT_NPM_PACKAGES != '' }}
+      # Node runtimes for target checks: each Node check receives only the
+      # GARDEN_NODE*_BIN it lists in env_allow (same setup as hub-watch.yml;
+      # scripts/check_runtime.py verifies this file declares every version).
+      - name: Set up Node.js 24 (for kobitokey-studio & shift-log)
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '24'
 
+      - name: Record Node 24 bin path
+        run: echo "GARDEN_NODE24_BIN=$(dirname "$(which node)")" >> "$GITHUB_ENV"
+
+      - name: Set up Node.js 26.14.0 & npm 12.2.3 (for hiraoku-agent-base)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '26.14.0'
+
+      - name: Pin npm 12.2.3 and record Node 26 bin path
+        run: |
+          npm install -g "npm@$GARDEN_NPM26_VERSION"
+          echo "GARDEN_NODE26_BIN=$(dirname "$(which node)")" >> "$GITHUB_ENV"
+
+      # Agent CLIs: set repository variable GARDEN_AGENT_NPM_PACKAGES
+      # (e.g. '@anthropic-ai/claude-code') to install them on the runner.
+      # They are installed into the Node 26 set up above.
       - name: Install agent CLIs
         if: ${{ vars.GARDEN_AGENT_NPM_PACKAGES != '' }}
         env:
