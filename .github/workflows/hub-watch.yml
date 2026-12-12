@@ -8,6 +8,7 @@ on:
       - 'gardens/**/harness/**'
       - 'scripts/check_runtime.py'
       - '.github/workflows/hub-watch.yml'
+      - '.github/workflows/worker.yml'
   schedule:
     - cron: '0 * * * *'
   workflow_dispatch:
@@ -30,8 +31,11 @@ permissions:
   contents: read
 
 concurrency:
-  group: garden-hub-watch${{ github.event.pull_request.number }}
-  cancel-in-progress: false
+  group: garden-hub-watch${{ github.event.pull_request.number && format('-pr-{0}', github.event.pull_request.number) || '' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  GARDEN_NPM26_VERSION: "12.2.3"
 
 jobs:
   watch:
@@ -71,7 +75,7 @@ jobs:
 
       - name: Pin npm 12.2.3 and record Node 26 bin path
         run: |
-          npm install -g npm@12.2.3
+          npm install -g "npm@$GARDEN_NPM26_VERSION"
           echo "GARDEN_NODE26_BIN=$(dirname "$(which node)")" >> "$GITHUB_ENV"
 
       - name: Verify catalog, Nursery version and Node runtimes
