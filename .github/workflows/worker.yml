@@ -88,7 +88,10 @@ jobs:
           AGENT_NPM_PACKAGES: ${{ vars.GARDEN_AGENT_NPM_PACKAGES }}
         run: |
           read -r -a PKGS <<< "$AGENT_NPM_PACKAGES"
-          npm install --global --no-fund --no-audit -- "${PKGS[@]}"
+          # npm 12 blocks install scripts unless allowed; agent CLIs such as
+          # Claude Code place their native binary in postinstall.
+          ALLOW="$(IFS=,; echo "${PKGS[*]}")"
+          npm install --global --no-fund --no-audit --allow-scripts="$ALLOW" -- "${PKGS[@]}"
 
       # Common harness skills: set repository variable GARDEN_PSTACK_ADAPTER
       # (e.g. 'claude') to install the pinned pstack skills for that agent.
