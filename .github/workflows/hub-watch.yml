@@ -52,7 +52,7 @@ jobs:
         with:
           persist-credentials: false
           repository: s-hiraoku/hiraoku-software-garden
-          ref: v0.6.1
+          ref: v0.6.2
           path: .garden/nursery-cli
 
       - name: Set up Python
