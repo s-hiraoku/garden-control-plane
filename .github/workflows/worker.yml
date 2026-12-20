@@ -64,7 +64,7 @@ jobs:
       - name: Set up Node.js 24 (for kobitokey-studio & shift-log)
         uses: actions/setup-node@v4
         with:
-          node-version: '24'
+          node-version: '26'
 
       - name: Record Node 24 bin path
         run: echo "GARDEN_NODE24_BIN=$(dirname "$(which node)")" >> "$GITHUB_ENV"
@@ -72,7 +72,7 @@ jobs:
       - name: Set up Node.js 26.14.0 & npm 12.2.3 (for hiraoku-agent-base)
         uses: actions/setup-node@v4
         with:
-          node-version: '26.14.0'
+          node-version: '26.15.1'
 
       - name: Pin npm 12.2.3 and record Node 26 bin path
         run: |
