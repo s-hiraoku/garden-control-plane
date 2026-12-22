@@ -68,7 +68,7 @@ command = [
   "--model", "sonnet",
   "--permission-mode", "acceptEdits",
   "--allowedTools", "Read,Edit,Write,Glob,Grep,Bash(python3 -m unittest:*),Bash(python3 -m hirastack:*),Bash(git diff:*),Bash(git status:*)",
-  "--append-system-prompt", "変更後は `python3 -m unittest discover -s tests` を前面で実行して結果を確かめる（1 分ほどかかる）。",
+  "--append-system-prompt", "変更後は `python3 -m unittest discover -s tests` を前面で実行して結果を確かめる（1 分ほどかかる）。許可されていないコマンドを実行できなくても、実装が終わっていれば outcome は completed とし、実行できなかった確認を報告に書く（必須チェックは、このあとガーデンが実行する）。",
   "--max-turns", "40",
 ]
 timeout_sec = 600

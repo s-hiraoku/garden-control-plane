@@ -68,7 +68,7 @@ command = [
   "--model", "sonnet",
   "--permission-mode", "acceptEdits",
   "--allowedTools", "Read,Edit,Write,Glob,Grep,Bash(pnpm install:*),Bash(pnpm --filter:*),Bash(pnpm -r run:*),Bash(pnpm test:*),Bash(pnpm typecheck:*),Bash(node --test:*),Bash(git diff:*),Bash(git status:*)",
-  "--append-system-prompt", "テストの前に node_modules がなければ `pnpm install --frozen-lockfile` と `pnpm --filter @shift-log/schema build` を順に実行する。変更後は関係するパッケージのテスト（例: `pnpm --filter @shift-log/api test`）と `pnpm typecheck` を前面で実行して結果を確かめる。依存を復元できない環境ではテストを省き、その旨を報告に書く。",
+  "--append-system-prompt", "テストの前に node_modules がなければ `pnpm install --frozen-lockfile` と `pnpm --filter @shift-log/schema build` を順に実行する。変更後は関係するパッケージのテスト（例: `pnpm --filter @shift-log/api test`）と `pnpm typecheck` を前面で実行して結果を確かめる。依存を復元できない環境ではテストを省き、その旨を報告に書く。許可されていないコマンドを実行できなくても、実装が終わっていれば outcome は completed とし、実行できなかった確認を報告に書く（必須チェックは、このあとガーデンが実行する）。",
   "--max-turns", "40",
 ]
 timeout_sec = 600

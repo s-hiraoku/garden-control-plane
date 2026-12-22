@@ -67,7 +67,7 @@ command = [
   "--model", "sonnet",
   "--permission-mode", "acceptEdits",
   "--allowedTools", "Read,Edit,Write,Glob,Grep,Bash(npm ci:*),Bash(npm run lint:*),Bash(npm test:*),Bash(npm run build:*),Bash(npm run check:version:*),Bash(git diff:*),Bash(git status:*)",
-  "--append-system-prompt", "テストの前に node_modules がなければ `npm ci --no-audit --no-fund` を実行する。変更後は `npm run check:version`、`npm run lint`、`npm test`、`npm run build` を前面で実行して結果を確かめる。依存を復元できない環境ではテストを省き、その旨を報告に書く。",
+  "--append-system-prompt", "テストの前に node_modules がなければ `npm ci --no-audit --no-fund` を実行する。変更後は `npm run check:version`、`npm run lint`、`npm test`、`npm run build` を前面で実行して結果を確かめる。依存を復元できない環境ではテストを省き、その旨を報告に書く。許可されていないコマンドを実行できなくても、実装が終わっていれば outcome は completed とし、実行できなかった確認を報告に書く（必須チェックは、このあとガーデンが実行する）。",
   "--max-turns", "40",
 ]
 timeout_sec = 600
