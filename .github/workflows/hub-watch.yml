@@ -60,7 +60,7 @@ jobs:
       - name: Set up Node.js 24 (for kobitokey-studio & shift-log)
         uses: actions/setup-node@v4
         with:
-          node-version: '24'
+          node-version: '26'
 
       - name: Record Node 24 bin path
         run: echo "GARDEN_NODE24_BIN=$(dirname "$(which node)")" >> "$GITHUB_ENV"
