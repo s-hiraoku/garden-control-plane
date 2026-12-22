@@ -7,12 +7,12 @@ if [ -z "$mode" ]; then
   exit 2
 fi
 
-if [ -n "${GARDEN_NODE24_BIN:-}" ] && [ -d "${GARDEN_NODE24_BIN}" ]; then
-  PATH="$GARDEN_NODE24_BIN:$PATH"
-elif ! node -v 2>/dev/null | grep -q '^v24\.'; then
-  volta_n24="$(ls -1d "$HOME/.volta/tools/image/node"/24.* 2>/dev/null | sort | tail -n 1 || true)"
-  if [ -n "$volta_n24" ] && [ -d "$volta_n24/bin" ]; then
-    PATH="$volta_n24/bin:$PATH"
+if [ -n "${GARDEN_NODE26_BIN:-}" ] && [ -d "${GARDEN_NODE26_BIN}" ]; then
+  PATH="$GARDEN_NODE26_BIN:$PATH"
+elif ! node -v 2>/dev/null | grep -q '^v26\.'; then
+  volta_n26="$(ls -1d "$HOME/.volta/tools/image/node"/26.* 2>/dev/null | sort | tail -n 1 || true)"
+  if [ -n "$volta_n26" ] && [ -d "$volta_n26/bin" ]; then
+    PATH="$volta_n26/bin:$PATH"
   fi
 fi
 export PATH

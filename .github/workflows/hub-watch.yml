@@ -57,7 +57,7 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Set up Node.js 24 (for kobitokey-studio & shift-log)
+      - name: Set up Node.js 24 (for kobitokey-studio)
         uses: actions/setup-node@v4
         with:
           node-version: '26'
@@ -78,7 +78,7 @@ jobs:
             /.node-version
             /package.json
 
-      - name: Set up Node.js 26 (for hiraoku-agent-base)
+      - name: Set up Node.js 26 (for hiraoku-agent-base & shift-log)
         uses: actions/setup-node@v4
         with:
           node-version-file: .garden/pins/hiraoku-agent-base/.node-version
