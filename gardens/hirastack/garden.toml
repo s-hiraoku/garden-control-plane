@@ -21,7 +21,7 @@ mode = "propose_pr"
 allowed_paths = ["hirastack/**", "tests/**"]
 forbidden_paths = [".garden/**", ".github/workflows/**", "projects/**", "third_party/**"]
 max_retries = 2
-max_duration_sec = 900
+max_duration_sec = 1200
 max_cost_usd = 2.0
 require_checks = ["zero_pollution", "contract_audit", "self_proof"]
 
@@ -61,9 +61,19 @@ max_cost_usd = 1.5
 
 [agents.claude]
 adapter = "claude"
-command = ["claude", "-p", "--output-format", "json", "--permission-mode", "acceptEdits", "--max-turns", "12"]
-timeout_sec = 180
+# 既定エージェントとして実装タスクを担うための設定（shift-log と同じ考え方）。
+# - acceptEdits だけでは -p 実行でテストを回せないため、テストに要るコマンドと読み取り専用の git だけを許可する
+command = [
+  "claude", "-p", "--output-format", "json",
+  "--model", "sonnet",
+  "--permission-mode", "acceptEdits",
+  "--allowedTools", "Read,Edit,Write,Glob,Grep,Bash(python3 -m unittest:*),Bash(python3 -m hirastack:*),Bash(git diff:*),Bash(git status:*)",
+  "--append-system-prompt", "変更後は `python3 -m unittest discover -s tests` を前面で実行して結果を確かめる（1 分ほどかかる）。",
+  "--max-turns", "40",
+]
+timeout_sec = 600
 max_cost_usd = 1.5
 
 [workflow]
-default_agent = "antigravity"
+# クラウドワーカー（worker.yml）には antigravity を入れられないため、Claude Code を既定にする。
+default_agent = "claude"

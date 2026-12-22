@@ -31,9 +31,6 @@ concurrency:
   group: garden-worker-hiraoku-hub
   cancel-in-progress: false
 
-env:
-  GARDEN_NPM26_VERSION: "12.2.3"
-
 jobs:
   worker:
     runs-on: ubuntu-latest
@@ -69,14 +66,29 @@ jobs:
       - name: Record Node 24 bin path
         run: echo "GARDEN_NODE24_BIN=$(dirname "$(which node)")" >> "$GITHUB_ENV"
 
-      - name: Set up Node.js 26.14.0 & npm 12.2.3 (for hiraoku-agent-base)
+      # hiraoku-agent-base は .node-version と packageManager に完全一致する版を求める。
+      # 版を写して持つと対象の更新のたびにずれるため、対象の main から読む。
+      - name: Checkout hiraoku-agent-base toolchain pins
+        uses: actions/checkout@v4
+        with:
+          repository: s-hiraoku/hiraoku-agent-base
+          path: .garden/pins/hiraoku-agent-base
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.node-version
+            /package.json
+
+      - name: Set up Node.js 26 (for hiraoku-agent-base)
         uses: actions/setup-node@v4
         with:
-          node-version: '26.14.0'
+          node-version-file: .garden/pins/hiraoku-agent-base/.node-version
 
-      - name: Pin npm 12.2.3 and record Node 26 bin path
+      - name: Install pinned npm and record Node 26 bin path
         run: |
-          npm install -g "npm@$GARDEN_NPM26_VERSION"
+          NPM_VERSION="$(node -p 'require("./.garden/pins/hiraoku-agent-base/package.json").packageManager.match(/^npm@(\d+\.\d+\.\d+)$/)[1]')"
+          npm install -g "npm@$NPM_VERSION"
+          echo "GARDEN_NPM26_VERSION=$NPM_VERSION" >> "$GITHUB_ENV"
           echo "GARDEN_NODE26_BIN=$(dirname "$(which node)")" >> "$GITHUB_ENV"
 
       # Agent CLIs: set repository variable GARDEN_AGENT_NPM_PACKAGES
@@ -93,18 +105,27 @@ jobs:
           ALLOW="$(IFS=,; echo "${PKGS[*]}")"
           npm install --global --no-fund --no-audit --allow-scripts="$ALLOW" -- "${PKGS[@]}"
 
-      # PR care runs checks without network, so fetch shift-log's pinned pnpm and
+      # PR care runs checks without network, so fetch the pinned package managers and
       # dependencies first. A failure here must not stop the other targets; the
-      # shift-log checks then restore dependencies themselves or end inconclusive.
-      - name: Prepare shift-log pnpm and dependencies
+      # checks then restore dependencies themselves or end inconclusive.
+      - name: Prepare target dependencies
         continue-on-error: true
         env:
           WORKER_REPOS: ${{ inputs.repo || vars.GARDEN_WORKER_REPOS }}
         run: |
-          case " ${WORKER_REPOS:-shift-log} " in
-            *" shift-log "*) gardens/shift-log/harness/prepare_worker.sh ;;
-            *) echo "shift-log is not a target of this run; skipping" ;;
-          esac
+          # Empty WORKER_REPOS means every registered target.
+          selected() { [ -z "${WORKER_REPOS// /}" ] || [[ " $WORKER_REPOS " == *" $1 "* ]]; }
+          failed=0
+          if selected shift-log; then
+            gardens/shift-log/harness/prepare_worker.sh || failed=1
+          fi
+          if selected hiraoku-agent-base; then
+            scripts/prepare_npm_worker.sh hiraoku-agent-base "$GARDEN_NODE26_BIN" || failed=1
+          fi
+          if selected kobitokey-studio; then
+            scripts/prepare_npm_worker.sh kobitokey-studio "$GARDEN_NODE24_BIN" || failed=1
+          fi
+          exit "$failed"
 
       # Common harness skills: set repository variable GARDEN_PSTACK_ADAPTER
       # (e.g. 'claude') to install the pinned pstack skills for that agent.

@@ -27,8 +27,22 @@ else
 fi
 export PATH
 
+# prepare_npm_worker.sh が取得した依存があれば、ネットワークを使わずに復元する。
+# 依存を変える PR などで復元できないときは、通常の npm ci に任せる。
+restore_offline() {
+  cache="$HOME/.cache/garden/hiraoku-agent-base-npm-cache"
+  if [ -d node_modules ] || [ ! -d "$cache" ]; then
+    return 0
+  fi
+  if ! npm ci --offline --no-audit --no-fund --cache "$cache"; then
+    echo "offline restore failed; falling back to the normal install" >&2
+    rm -rf node_modules
+  fi
+}
+
 case "$mode" in
   toolchain)
+    restore_offline
     node .garden/harness/check-toolchain.mjs
     ;;
   relay-e2e)
