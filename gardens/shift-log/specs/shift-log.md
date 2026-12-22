@@ -1,6 +1,6 @@
 ---
 spec_id: shift-log-external-core
-version: 1
+version: 2
 status: approved
 title: ShiftLog 外部継続検証仕様
 owner: "@s-hiraoku"
@@ -12,7 +12,7 @@ owner: "@s-hiraoku"
 
 ## Acceptance Criteria
 
-- **AC-001**: `.nvmrc`（Node 24 系）および固定 `pnpm` で依存復元と `@shift-log/schema` ビルド（`.garden/harness/check-toolchain.mjs`）が成功すること。
+- **AC-001**: `.nvmrc`（Node 26 系）および固定 `pnpm` で依存復元と `@shift-log/schema` ビルド（`.garden/harness/check-toolchain.mjs`）が成功すること。
 - **AC-002**: 全ワークスペースの自動テストおよび型検査を統合検証する `.garden/harness/verify-workspace.mjs` が成功すること。
 
 ## Invariants
