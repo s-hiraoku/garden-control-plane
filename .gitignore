@@ -2,5 +2,6 @@
 .garden/worktrees/
 .garden/clones/
 .garden/nursery-cli/
+.garden/pins/
 gardens/*/runs/
 __pycache__/

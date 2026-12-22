@@ -21,7 +21,7 @@ mode = "propose_pr"
 allowed_paths = ["src/**"]
 forbidden_paths = [".garden/**", "docs/specs/**", ".github/workflows/**", "scripts/**", "src-tauri/**"]
 max_retries = 2
-max_duration_sec = 900
+max_duration_sec = 1200
 max_cost_usd = 2.0
 require_checks = ["toolchain", "frontend_verify"]
 
@@ -59,9 +59,20 @@ max_cost_usd = 1.5
 
 [agents.claude]
 adapter = "claude"
-command = ["claude", "-p", "--output-format", "json", "--permission-mode", "acceptEdits", "--max-turns", "12"]
-timeout_sec = 180
+# 既定エージェントとして実装タスクを担うための設定（shift-log と同じ考え方）。
+# - acceptEdits だけでは -p 実行でテストを回せないため、テストに要るコマンドと読み取り専用の git だけを許可する
+# - 実装はチェックより先に動き、依存がまだ復元されていないので、復元の手順を指示に足す
+command = [
+  "claude", "-p", "--output-format", "json",
+  "--model", "sonnet",
+  "--permission-mode", "acceptEdits",
+  "--allowedTools", "Read,Edit,Write,Glob,Grep,Bash(npm ci:*),Bash(npm run lint:*),Bash(npm test:*),Bash(npm run build:*),Bash(npm run check:version:*),Bash(git diff:*),Bash(git status:*)",
+  "--append-system-prompt", "テストの前に node_modules がなければ `npm ci --no-audit --no-fund` を実行する。変更後は `npm run check:version`、`npm run lint`、`npm test`、`npm run build` を前面で実行して結果を確かめる。依存を復元できない環境ではテストを省き、その旨を報告に書く。",
+  "--max-turns", "40",
+]
+timeout_sec = 600
 max_cost_usd = 1.5
 
 [workflow]
-default_agent = "antigravity"
+# クラウドワーカー（worker.yml）には antigravity を入れられないため、Claude Code を既定にする。
+default_agent = "claude"
