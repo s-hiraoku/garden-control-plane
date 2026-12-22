@@ -9,7 +9,7 @@
 | `hiraoku-agent-base` | `s-hiraoku/hiraoku-agent-base` | `src/**`, `test/**` | `antigravity` (`codex` / `claude` 併設) |
 | `hirastack` | `s-hiraoku/hirastack` | `hirastack/**`, `tests/**` | `antigravity` (`codex` / `claude` 併設) |
 | `kobitokey-studio` | `s-hiraoku/kobitokey-studio` | `src/**` | `antigravity` (`codex` / `claude` 併設) |
-| `shift-log` | `s-hiraoku/shift-log` | `apps/**`, `packages/**`, `services/**` | `antigravity` (`codex` / `claude` 併設) |
+| `shift-log` | `s-hiraoku/shift-log` | `apps/**`, `packages/**`, `services/**` | `claude` (`antigravity` / `codex` 併設) |
 | `hiraoku-software-garden` | `s-hiraoku/hiraoku-software-garden` | `src/**`, `tests/**`, `docs/**`, `templates/**` | `antigravity` (`codex` / `claude` 併設) |
 
 - 毎時の `hub-watch.yml` は `verify`（常に `observe_only`）のみを実行するため、Issue に `garden:ready` を付けてワーカーを起動しない限りコード変更や PR 作成は起きません。
@@ -19,6 +19,8 @@
 `garden.toml` の `[hub].nursery_ref` と `.github/workflows/hub-watch.yml` の Nursery CLI の `ref` を同時に更新します。各 Node.js チェックは、使用する版に対応する変数だけを `env_allow` で受け取ります。
 
 設定やハーネスを変更する PR では、対象リポジトリに接続せずに全定義を読み、実際のチェック起動処理とラッパーを通して Node.js と npm の版を記録します。定期実行と手動実行では引き続き実対象を検証します。クラウドワーカーを追加する PR では、ワークフローの Nursery CLI の版をカタログにそろえ、対象が宣言した Node.js の版を準備して `GARDEN_NODE*_BIN` を設定します。
+
+`worker.yml` は、`shift-log` を扱う実行の前に `gardens/shift-log/harness/prepare_worker.sh` で固定版の pnpm と依存を取得します。PR の世話のチェックはネットワークのないサンドボックスで動くため、取得済みの依存から復元します。
 
 ## 1. Commit Status 書き戻しの有効化
 
