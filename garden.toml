@@ -10,7 +10,7 @@ max_runtime_sec = 3600          # worker.yml の timeout-minutes と合わせる
 max_issues_per_run = 1
 max_prs_per_run = 5
 daily_cost_usd = 10.0
-daily_max_runs = 6              # 契約の枠で動かすため少なめにする
+daily_max_runs = 12             # 契約の枠で動かすための上限。全リポジトリの実装と PR の世話の合計
 trusted_reviewers = []
 
 [worker.state]
