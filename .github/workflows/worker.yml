@@ -93,6 +93,19 @@ jobs:
           ALLOW="$(IFS=,; echo "${PKGS[*]}")"
           npm install --global --no-fund --no-audit --allow-scripts="$ALLOW" -- "${PKGS[@]}"
 
+      # PR care runs checks without network, so fetch shift-log's pinned pnpm and
+      # dependencies first. A failure here must not stop the other targets; the
+      # shift-log checks then restore dependencies themselves or end inconclusive.
+      - name: Prepare shift-log pnpm and dependencies
+        continue-on-error: true
+        env:
+          WORKER_REPOS: ${{ inputs.repo || vars.GARDEN_WORKER_REPOS }}
+        run: |
+          case " ${WORKER_REPOS:-shift-log} " in
+            *" shift-log "*) gardens/shift-log/harness/prepare_worker.sh ;;
+            *) echo "shift-log is not a target of this run; skipping" ;;
+          esac
+
       # Common harness skills: set repository variable GARDEN_PSTACK_ADAPTER
       # (e.g. 'claude') to install the pinned pstack skills for that agent.
       - name: Sync pinned pstack skills
