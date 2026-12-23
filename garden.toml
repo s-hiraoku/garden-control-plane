@@ -18,10 +18,10 @@ backend = "git_branch"
 repository = "s-hiraoku/garden-state"
 branch = "garden-state"
 
-# ワーカーが着手の順番を決める計画。shadow は計画を記録するだけで、着手する Issue は変えない。
-# 計画を実行の要約で確かめてから on にする（ナーサリーの worker-cloud.md §3.2）。
+# ワーカーが着手の順番を決める計画。on は計画が選んだ Issue だけに着手する。
+# 元の動きに戻すときは off にする（ナーサリーの worker-cloud.md §3.2）。
 [worker.schedule]
-mode = "shadow"
+mode = "on"
 
 [repositories]
 
