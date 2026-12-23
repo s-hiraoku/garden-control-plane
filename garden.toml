@@ -1,7 +1,7 @@
 # Software Garden Control Plane catalog
 [hub]
 id = "hiraoku-hub"
-nursery_ref = "v0.7.0"
+nursery_ref = "v0.8.0"
 
 # クラウドワーカー（MVP-11）。worker.yml が承認ブランチ上のこの設定を読む。
 [worker]
@@ -17,6 +17,11 @@ trusted_reviewers = []
 backend = "git_branch"
 repository = "s-hiraoku/garden-state"
 branch = "garden-state"
+
+# ワーカーが着手の順番を決める計画。shadow は計画を記録するだけで、着手する Issue は変えない。
+# 計画を実行の要約で確かめてから on にする（ナーサリーの worker-cloud.md §3.2）。
+[worker.schedule]
+mode = "shadow"
 
 [repositories]
 
