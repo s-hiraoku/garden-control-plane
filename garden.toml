@@ -7,10 +7,10 @@ nursery_ref = "v0.9.0"
 [worker]
 runner_id = "cloud-ci"
 max_runtime_sec = 3000          # レーンの準備の時間を見込み、worker.yml の timeout-minutes（60 分）より短くする
-max_issues_per_run = 4          # 全レーンの合計
+max_issues_per_run = 10         # 全レーンの合計
 max_prs_per_run = 5
-daily_cost_usd = 10.0
-daily_max_runs = 24             # 契約の枠で動かすための上限。全リポジトリの実装、PR の世話、見積もりの合計
+daily_cost_usd = 50.0           # 使用量の目安。契約の枠で動かすときも、この額に達すると新しく動かさない
+daily_max_runs = 100            # 契約の枠で動かすための上限。全リポジトリの実装、PR の世話、見積もりの合計
 trusted_reviewers = []
 
 [worker.state]
@@ -23,8 +23,10 @@ branch = "garden-state"
 [worker.schedule]
 mode = "on"
 analysis = "agent"              # 着手前に、各 Issue が変えるファイルを見積もる（1 回の実行と数える）
-max_parallel = 2                # 同時に動かすレーンの数
-max_parallel_per_garden = 1     # 見積もりの一致率を見てから 2 にする
+max_parallel = 10               # 同時に動かすレーンの数（全ガーデンの合計）
+max_parallel_per_garden = 2     # 見積もったファイルが重ならない Issue だけを同時に進める
+# 文書ごとの控えを並べた自動更新のファイル。別の文書を直した PR どうしは、そのままマージできる。
+overlap_ignore = ["verification/design/contract.json"]
 
 [repositories]
 
