@@ -165,7 +165,7 @@ jobs:
 
       - name: Upload plan result
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: garden-lane-result-plan
           path: ${{ runner.temp }}/lane-result/
@@ -342,7 +342,7 @@ jobs:
 
       - name: Upload lane result
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: garden-lane-result-${{ matrix.lane.id }}
           path: ${{ runner.temp }}/lane-result/
@@ -351,7 +351,7 @@ jobs:
 
       - name: Upload worker run artifacts
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: garden-cloud-worker-runs-${{ matrix.lane.id }}
           path: gardens/*/runs/
@@ -389,7 +389,7 @@ jobs:
           python-version: '3.12'
 
       - name: Download lane results
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           pattern: garden-lane-result-*
           path: ${{ runner.temp }}/lane-results
