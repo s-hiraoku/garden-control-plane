@@ -69,3 +69,7 @@ max_cost_usd = 1.5
 [workflow]
 # クラウドワーカー（worker.yml）には antigravity を入れられないため、Claude Code を既定にする。
 default_agent = "claude"
+
+[pr_watch]
+# CodeRabbit などの信頼するレビュアーのレビュー完了を待ってから garden:pr-ready を付ける。
+require_review = true
