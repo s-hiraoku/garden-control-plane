@@ -3,7 +3,7 @@ set -eu
 
 mode="${1:-}"
 if [ -z "$mode" ]; then
-  echo "usage: run_hab_check.sh <toolchain|relay-e2e|typecheck-and-test>" >&2
+  echo "usage: run_hab_check.sh <toolchain|relay-e2e|typecheck-and-test|design-contract>" >&2
   exit 2
 fi
 
@@ -55,6 +55,14 @@ case "$mode" in
     npm run test:hab-mvp
     npm run test:hab-integration
     npm run test:communication-boundary
+    ;;
+  design-contract)
+    python3 "$GARDEN_DIR/harness/check_contract_scope.py"
+    # design:sync が入る前に作られたブランチでは、対象リポジトリの CI だけが確かめる。
+    if [ -f scripts/design-sync.ts ]; then
+      [ -d "node_modules" ] || npm ci --no-audit --no-fund
+      npm run design:sync -- --check
+    fi
     ;;
   *)
     echo "unknown mode: $mode" >&2
