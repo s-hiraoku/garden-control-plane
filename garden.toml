@@ -1,13 +1,13 @@
 # Software Garden Control Plane catalog
 [hub]
 id = "hiraoku-hub"
-nursery_ref = "v0.8.1"
+nursery_ref = "v0.9.0"
 
 # クラウドワーカー（MVP-11）。worker.yml が承認ブランチ上のこの設定を読む。
 [worker]
 runner_id = "cloud-ci"
-max_runtime_sec = 3600          # worker.yml の timeout-minutes と合わせる
-max_issues_per_run = 1
+max_runtime_sec = 3000          # レーンの準備の時間を見込み、worker.yml の timeout-minutes（60 分）より短くする
+max_issues_per_run = 4          # 全レーンの合計
 max_prs_per_run = 5
 daily_cost_usd = 10.0
 daily_max_runs = 12             # 契約の枠で動かすための上限。全リポジトリの実装と PR の世話の合計
@@ -22,6 +22,9 @@ branch = "garden-state"
 # 元の動きに戻すときは off にする（ナーサリーの worker-cloud.md §3.2）。
 [worker.schedule]
 mode = "on"
+analysis = "agent"              # 着手前に、各 Issue が変えるファイルを見積もる（1 回の実行と数える）
+max_parallel = 2                # 同時に動かすレーンの数
+max_parallel_per_garden = 1     # 見積もりの一致率を見てから 2 にする
 
 [repositories]
 

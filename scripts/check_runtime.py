@@ -55,8 +55,9 @@ def check_worker_workflow(ref, majors, errors):
         source,
         re.MULTILINE,
     )
-    if [value.strip().strip("\"'") for value in refs] != [ref]:
-        errors.append(f"{workflow}: Nursery checkout must use catalog ref {ref}")
+    # One checkout per job: plan, lane and finish.
+    if {value.strip().strip("\"'") for value in refs} != {ref}:
+        errors.append(f"{workflow}: every Nursery checkout must use catalog ref {ref}")
     for major in sorted(majors):
         if not re.search(rf"\bGARDEN_NODE{major}_BIN=", source):
             errors.append(f"{workflow}: missing GARDEN_NODE{major}_BIN setup")
