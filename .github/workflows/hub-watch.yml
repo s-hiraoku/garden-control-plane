@@ -134,6 +134,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: garden-hub-watch-runs
-          path: gardens/*/runs/
+          # 結果の要約だけを残す。エージェントとチェックの出力（steps/）は残さない。
+          path: |
+            gardens/*/runs/*/run.json
+            gardens/*/runs/*/summary.md
           if-no-files-found: ignore
           retention-days: 30
