@@ -64,3 +64,10 @@ mode = "external"
 remote = "https://github.com/s-hiraoku/hiraoku-software-garden.git"
 description = "Software Garden ナーサリー本体（固定リリース版による外部独立検証）"
 garden_dir = "gardens/hiraoku-software-garden"
+
+
+[repositories.kokokamo]
+mode = "external"
+remote = "https://github.com/s-hiraoku/kokokamo.git"
+description = "ここかも (kokokamo): 視線でだいたいの場所を絞り、キーでクリックする Mac アプリ"
+garden_dir = "gardens/kokokamo"

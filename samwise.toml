@@ -13,4 +13,5 @@ targets = [
   "s-hiraoku/kobitokey-studio",
   "s-hiraoku/shift-log",
   "s-hiraoku/hiraoku-software-garden",
+  "s-hiraoku/kokokamo",
 ]
