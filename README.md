@@ -1,8 +1,8 @@
 # Garden Control Plane (`hiraoku-hub`)
 
-`s-hiraoku/hiraoku-software-garden` (`v0.6.0`) の外部コントロールプレーンリポジトリです。5 リポジトリの承認済み仕様・検証ハーネス・実行履歴を一元管理し、External モードで継続検証および Issue 起点の `propose_pr` 自律育成を行います。
+`s-hiraoku/hiraoku-software-garden` (`v0.6.0`) の外部コントロールプレーンリポジトリです。6 リポジトリの承認済み仕様・検証ハーネス・実行履歴を一元管理し、External モードで継続検証および Issue 起点の `propose_pr` 自律育成を行います。
 
-## 登録リポジトリ（5 件・すべて `propose_pr` 対応）
+## 登録リポジトリ（6 件・すべて `propose_pr` 対応）
 
 | repo | 対象 | 許可パス (`allowed_paths`) | 既定エージェント |
 | --- | --- | --- | --- |
@@ -11,6 +11,7 @@
 | `kobitokey-studio` | `s-hiraoku/kobitokey-studio` | `src/**` | `claude` (`antigravity` / `codex` 併設) |
 | `shift-log` | `s-hiraoku/shift-log` | `apps/**`, `packages/**`, `services/**` | `claude` (`antigravity` / `codex` 併設) |
 | `hiraoku-software-garden` | `s-hiraoku/hiraoku-software-garden` | `src/**`, `tests/**`, `docs/**`, `templates/**` | `claude` (`antigravity` / `codex` 併設) |
+| `kokokamo` | `s-hiraoku/kokokamo` | `src/**`, `tests/**`, `docs/**` | `claude` (`antigravity` / `codex` 併設) |
 
 - 毎時の `hub-watch.yml` は `verify`（常に `observe_only`）のみを実行するため、Issue に `garden:ready` を付けてワーカーを起動しない限りコード変更や PR 作成は起きません。
 
@@ -39,7 +40,7 @@ gh secret set GARDEN_TARGET_TOKEN --repo s-hiraoku/garden-control-plane
 対象リポジトリで Issue を作成し **`garden:ready`** ラベルを付けたうえで、手元から実行します：
 
 ```sh
-# 状態サマリ（全 5 リポジトリ）
+# 状態サマリ（全 6 リポジトリ）
 garden --catalog garden.toml status --no-self --skip-network --json
 
 # 対象リポジトリの garden:ready Issue をドライラン確認
