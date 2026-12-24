@@ -2,6 +2,9 @@ name: Garden Control Plane Watch
 
 on:
   pull_request:
+    # ナーサリーの版を上げる PR は、リリース前は下書きで CI が失敗する。
+    # リリース後にレビュー可能にしたとき、CI がもう一度動くようにする。
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - 'garden.toml'
       - 'gardens/**/garden.toml'
