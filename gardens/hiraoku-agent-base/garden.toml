@@ -18,12 +18,25 @@ approval_branch = "main"
 
 [delegation]
 mode = "propose_pr"
-allowed_paths = ["src/**", "test/**"]
-forbidden_paths = [".garden/**", "docs/specs/**", ".github/workflows/**", "scripts/**"]
+# 文書を変えると設計の検証契約の更新も要るため、契約のファイルも許可する。
+# 契約の中で変えてよい範囲は、design_contract のチェックで絞る。
+allowed_paths = [
+  "src/**", "test/**", "docs/**",
+  ".claude/skills/verify-hab/features/**",
+  "verification/design/contract.json",
+]
+forbidden_paths = [
+  ".garden/**", ".github/workflows/**", "scripts/**",
+  "docs/specs/**",          # 承認済み仕様
+  "docs/hab-principles.md", # 基本方針は人が決める
+  "docs/history/**",        # 過去の記録は当時のまま残す
+  "docs/samwise/**",        # samwise の台帳
+  "docs/diagrams/**",       # 図の生成物とその道具
+]
 max_retries = 2
 max_duration_sec = 1200
 max_cost_usd = 2.0
-require_checks = ["toolchain", "relay_e2e", "typecheck_and_test"]
+require_checks = ["toolchain", "relay_e2e", "typecheck_and_test", "design_contract"]
 
 [checks.toolchain]
 kind = "check"
@@ -51,6 +64,14 @@ timeout_sec = 300
 covers = ["AC-003"]
 status = "active"
 
+[checks.design_contract]
+kind = "check"
+env_allow = ["GARDEN_NODE26_BIN"]
+command = ["sh", "-c", "\"$GARDEN_DIR/harness/run_hab_check.sh\" design-contract"]
+timeout_sec = 180
+covers = ["AC-004"]
+status = "active"
+
 [agents.antigravity]
 adapter = "antigravity"
 command = ["agy", "--sandbox", "--dangerously-skip-permissions", "--new-project", "--output-format", "text", "-p", "{prompt}"]
@@ -72,8 +93,8 @@ command = [
   "claude", "-p", "--output-format", "json",
   "--model", "sonnet",
   "--permission-mode", "acceptEdits",
-  "--allowedTools", "Read,Edit,Write,Glob,Grep,Bash(npm ci:*),Bash(npm run typecheck:*),Bash(npm run lint:*),Bash(npm run test:*),Bash(node --test:*),Bash(git diff:*),Bash(git status:*)",
-  "--append-system-prompt", "テストの前に node_modules がなければ `npm ci --no-audit --no-fund` を実行する。変更後は関係するテスト（例: `node --test test/local-mvp.test.js`）と `npm run typecheck`、`npm run lint` を前面で実行して結果を確かめる。依存を復元できない環境ではテストを省き、その旨を報告に書く。許可されていないコマンドを実行できなくても、実装が終わっていれば outcome は completed とし、実行できなかった確認を報告に書く（必須チェックは、このあとガーデンが実行する）。",
+  "--allowedTools", "Read,Edit,Write,Glob,Grep,Bash(npm ci:*),Bash(npm run typecheck:*),Bash(npm run lint:*),Bash(npm run test:*),Bash(npm run design:sync:*),Bash(node --test:*),Bash(git diff:*),Bash(git status:*)",
+  "--append-system-prompt", "テストの前に node_modules がなければ `npm ci --no-audit --no-fund` を実行する。変更後は関係するテスト（例: `node --test test/local-mvp.test.js`）と `npm run typecheck`、`npm run lint` を前面で実行して結果を確かめる。`docs/` か `.claude/skills/verify-hab/features/` の文書を変えたら、最後に `npm run design:sync -- --note \"変えた内容\"`（新しい文書は `--add パス=\"要約\"`）を実行し、`verification/design/contract.json` は直接編集しない。要件が引用する文面の変更として断られたら、その文面を元に戻し、変えたい理由を報告に書く。依存を復元できない環境ではテストを省き、その旨を報告に書く。許可されていないコマンドを実行できなくても、実装が終わっていれば outcome は completed とし、実行できなかった確認を報告に書く（必須チェックは、このあとガーデンが実行する）。",
   "--max-turns", "40",
 ]
 timeout_sec = 600
