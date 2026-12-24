@@ -50,8 +50,9 @@ status = "active"
 [agents.antigravity]
 adapter = "antigravity"
 command = ["agy", "--sandbox", "--dangerously-skip-permissions", "--new-project", "--output-format", "text", "-p", "{prompt}"]
-timeout_sec = 240
-max_cost_usd = 1.5
+timeout_sec = 600
+# agy は費用を返さない。契約の枠で動かすため、費用不明を許す
+allow_unknown_cost = true
 
 [agents.codex]
 adapter = "codex"
