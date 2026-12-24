@@ -90,7 +90,7 @@ jobs:
           echo "GARDEN_NODE26_BIN=$(dirname "$(which node)")" >> "$GITHUB_ENV"
 
       # Agent CLIs: set repository variable GARDEN_AGENT_NPM_PACKAGES
-      # (e.g. '@anthropic-ai/claude-code') to install them on the runner.
+      # (e.g. '@google/gemini-cli @anthropic-ai/claude-code') to install them on the runner.
       # They are installed into the Node 26 set up above.
       - name: Install agent CLIs
         if: ${{ vars.GARDEN_AGENT_NPM_PACKAGES != '' }}
@@ -104,13 +104,16 @@ jobs:
           npm install --global --no-fund --no-audit --allow-scripts="$ALLOW" -- "${PKGS[@]}"
 
       # Common harness skills: set repository variable GARDEN_PSTACK_ADAPTER
-      # (e.g. 'claude') to install the pinned pstack skills for that agent.
+      # (e.g. 'gemini claude', space-separated) to install the pinned pstack skills for each agent.
       - name: Sync pinned pstack skills
         if: ${{ vars.GARDEN_PSTACK_ADAPTER != '' }}
         env:
           PSTACK_ADAPTER: ${{ vars.GARDEN_PSTACK_ADAPTER }}
         run: |
-          python3 .garden/nursery-cli/garden.py harness sync-pstack --adapter "$PSTACK_ADAPTER" --apply
+          read -r -a ADAPTERS <<< "$PSTACK_ADAPTER"
+          for ad in "${ADAPTERS[@]}"; do
+            python3 .garden/nursery-cli/garden.py harness sync-pstack --adapter "$ad" --apply
+          done
 
       - name: Preflight cloud worker diagnostics
         env:
@@ -242,7 +245,7 @@ jobs:
           echo "GARDEN_NODE26_BIN=$(dirname "$(which node)")" >> "$GITHUB_ENV"
 
       # Agent CLIs: set repository variable GARDEN_AGENT_NPM_PACKAGES
-      # (e.g. '@anthropic-ai/claude-code') to install them on the runner.
+      # (e.g. '@google/gemini-cli @anthropic-ai/claude-code') to install them on the runner.
       # They are installed into the Node 26 set up above.
       - name: Install agent CLIs
         if: ${{ vars.GARDEN_AGENT_NPM_PACKAGES != '' }}
@@ -278,13 +281,16 @@ jobs:
           exit "$failed"
 
       # Common harness skills: set repository variable GARDEN_PSTACK_ADAPTER
-      # (e.g. 'claude') to install the pinned pstack skills for that agent.
+      # (e.g. 'gemini claude', space-separated) to install the pinned pstack skills for each agent.
       - name: Sync pinned pstack skills
         if: ${{ vars.GARDEN_PSTACK_ADAPTER != '' }}
         env:
           PSTACK_ADAPTER: ${{ vars.GARDEN_PSTACK_ADAPTER }}
         run: |
-          python3 .garden/nursery-cli/garden.py harness sync-pstack --adapter "$PSTACK_ADAPTER" --apply
+          read -r -a ADAPTERS <<< "$PSTACK_ADAPTER"
+          for ad in "${ADAPTERS[@]}"; do
+            python3 .garden/nursery-cli/garden.py harness sync-pstack --adapter "$ad" --apply
+          done
 
       - name: Preflight cloud worker diagnostics
         env:
