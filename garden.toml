@@ -25,6 +25,8 @@ mode = "on"
 analysis = "agent"              # 着手前に、各 Issue が変えるファイルを見積もる（1 回の実行と数える）
 max_parallel = 10               # 同時に動かすレーンの数（全ガーデンの合計）
 max_parallel_per_garden = 2     # 見積もったファイルが重ならない Issue だけを同時に進める
+# 文書ごとの控えを並べた自動更新のファイル。別の文書を直した PR どうしは、そのままマージできる。
+overlap_ignore = ["verification/design/contract.json"]
 
 [repositories]
 
