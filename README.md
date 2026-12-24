@@ -52,3 +52,24 @@ garden --catalog garden.toml worker --clean-clone-cache .garden/clones --once --
 # 特定 Issue を直接実行する場合
 garden --catalog garden.toml work --repo hiraoku-agent-base --issue <番号> --flow implement
 ```
+
+## 3. Mac の agy ワーカー
+
+クラウドワーカーは Claude で動きます。agy（Antigravity CLI）は、契約の枠で使うために対話でのログインが要るので、ログイン済みの Mac で動かします。
+
+| 動かす場所 | エージェント | 拾うラベル |
+| --- | --- | --- |
+| GitHub Actions（`worker.yml`） | `claude` | `garden:ready` |
+| Mac（`scripts/mac_agy_worker.sh`） | `antigravity` | `garden:ready-agy` |
+
+一つの Issue には、どちらか片方のラベルだけを付けます。両方を付けると、二つのワーカーが同じ Issue に着手するおそれがあります。
+
+```sh
+# 候補の確認だけ（書き込みなし）
+scripts/mac_agy_worker.sh --dry-run
+
+# garden:ready-agy の Issue を1件実装して PR を出す
+scripts/mac_agy_worker.sh
+```
+
+Mac のワーカーは、出した PR の CI とレビューの指摘にもその実行の中で対応します。待ち時間の上限を過ぎた後に付いた指摘は、クラウドワーカーも対応しません（クラウドは機械用アカウントの PR だけを扱います）。

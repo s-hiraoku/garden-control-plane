@@ -53,7 +53,8 @@ adapter = "antigravity"
 command = ["agy", "--sandbox", "--dangerously-skip-permissions", "--new-project", "--output-format", "text", "-p", "{prompt}"]
 # 実装タスク（複数コマンド＋テスト＋ドキュメント）は 240 秒では終わらないため、既定値の 600 秒に戻す（Issue #65 のタイムアウト）
 timeout_sec = 600
-max_cost_usd = 1.5
+# agy は費用を返さない。契約の枠で動かすため、費用不明を許す
+allow_unknown_cost = true
 
 [agents.codex]
 adapter = "codex"
