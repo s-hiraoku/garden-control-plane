@@ -27,14 +27,23 @@ on:
 permissions:
   contents: read
 
+# One run at a time for the whole workflow. Only the lanes of one run work in parallel.
 concurrency:
   group: garden-worker-hiraoku-hub
   cancel-in-progress: false
 
 jobs:
-  worker:
+  # Decides which Issues start and splits them into lanes (worker-schedule design §7).
+  # Without [worker.schedule] mode = "on" there is one lane, "all": an ordinary worker run.
+  plan:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    outputs:
+      lanes: ${{ steps.plan.outputs.lanes }}
+      has_lanes: ${{ steps.plan.outputs.has_lanes }}
+      plan_id: ${{ steps.plan.outputs.plan_id }}
+      max_parallel: ${{ steps.plan.outputs.max_parallel }}
+      needs_finish: ${{ steps.plan.outputs.needs_finish }}
     steps:
       - name: Checkout control plane
         uses: actions/checkout@v4
@@ -46,7 +55,148 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: s-hiraoku/hiraoku-software-garden
-          ref: v0.8.1
+          ref: v0.9.0
+          path: .garden/nursery-cli
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # hiraoku-agent-base は .node-version と packageManager に完全一致する版を求める。
+      # 版を写して持つと対象の更新のたびにずれるため、対象の main から読む。
+      - name: Checkout hiraoku-agent-base toolchain pins
+        uses: actions/checkout@v4
+        with:
+          repository: s-hiraoku/hiraoku-agent-base
+          path: .garden/pins/hiraoku-agent-base
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.node-version
+            /package.json
+
+      - name: Set up Node.js 26 (for the agent CLIs)
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .garden/pins/hiraoku-agent-base/.node-version
+
+      - name: Install pinned npm and record Node 26 bin path
+        run: |
+          NPM_VERSION="$(node -p 'require("./.garden/pins/hiraoku-agent-base/package.json").packageManager.match(/^npm@(\d+\.\d+\.\d+)$/)[1]')"
+          npm install -g "npm@$NPM_VERSION"
+          echo "GARDEN_NPM26_VERSION=$NPM_VERSION" >> "$GITHUB_ENV"
+          echo "GARDEN_NODE26_BIN=$(dirname "$(which node)")" >> "$GITHUB_ENV"
+
+      # Agent CLIs: set repository variable GARDEN_AGENT_NPM_PACKAGES
+      # (e.g. '@anthropic-ai/claude-code') to install them on the runner.
+      # They are installed into the Node 26 set up above.
+      - name: Install agent CLIs
+        if: ${{ vars.GARDEN_AGENT_NPM_PACKAGES != '' }}
+        env:
+          AGENT_NPM_PACKAGES: ${{ vars.GARDEN_AGENT_NPM_PACKAGES }}
+        run: |
+          read -r -a PKGS <<< "$AGENT_NPM_PACKAGES"
+          # npm 12 blocks install scripts unless allowed; agent CLIs such as
+          # Claude Code place their native binary in postinstall.
+          ALLOW="$(IFS=,; echo "${PKGS[*]}")"
+          npm install --global --no-fund --no-audit --allow-scripts="$ALLOW" -- "${PKGS[@]}"
+
+      # Common harness skills: set repository variable GARDEN_PSTACK_ADAPTER
+      # (e.g. 'claude') to install the pinned pstack skills for that agent.
+      - name: Sync pinned pstack skills
+        if: ${{ vars.GARDEN_PSTACK_ADAPTER != '' }}
+        env:
+          PSTACK_ADAPTER: ${{ vars.GARDEN_PSTACK_ADAPTER }}
+        run: |
+          python3 .garden/nursery-cli/garden.py harness sync-pstack --adapter "$PSTACK_ADAPTER" --apply
+
+      - name: Preflight cloud worker diagnostics
+        env:
+          GH_TOKEN: ${{ secrets.GARDEN_TARGET_TOKEN }}
+          GARDEN_STATE_TOKEN: ${{ secrets.GARDEN_STATE_TOKEN }}
+          GARDEN_RUNNER_ID: cloud-ci
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          # Targets for this run: the dispatch input, else repository variable
+          # GARDEN_WORKER_REPOS (space-separated IDs), else every registered target.
+          WORKER_REPOS: ${{ inputs.repo || vars.GARDEN_WORKER_REPOS }}
+        run: |
+          ARGS=(--catalog garden.toml doctor --cloud-worker --json)
+          read -r -a REPOS <<< "$WORKER_REPOS"
+          for r in "${REPOS[@]}"; do ARGS+=("--repo=$r"); done
+          python3 .garden/nursery-cli/garden.py "${ARGS[@]}"
+
+      - name: Plan the lanes
+        id: plan
+        env:
+          GH_TOKEN: ${{ secrets.GARDEN_TARGET_TOKEN }}
+          GARDEN_STATE_TOKEN: ${{ secrets.GARDEN_STATE_TOKEN }}
+          GARDEN_RUNNER_ID: cloud-ci
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          # Read-only fetch of this Control Plane's approval branch during PR care
+          # (the machine identity is not a Control Plane collaborator).
+          GARDEN_CONTROL_PLANE_TOKEN: ${{ github.token }}
+          WORKER_REPOS: ${{ inputs.repo || vars.GARDEN_WORKER_REPOS }}
+          WORKER_FLOW: ${{ inputs.flow }}
+          WORKER_DRY_RUN: ${{ inputs.dry_run || 'false' }}
+        run: |
+          if [ -n "$GH_TOKEN" ]; then
+            gh auth setup-git || true
+          fi
+          ARGS=(--catalog garden.toml worker --once --plan --runner-id cloud-ci --clean-clone-cache .garden/clones --json)
+          read -r -a REPOS <<< "$WORKER_REPOS"
+          for r in "${REPOS[@]}"; do ARGS+=("--repo=$r"); done
+          if [ -n "$WORKER_FLOW" ]; then
+            ARGS+=("--flow=$WORKER_FLOW")
+          fi
+          if [ "$WORKER_DRY_RUN" = "true" ]; then
+            ARGS+=(--dry-run)
+          else
+            ARGS+=("--result-file=$RUNNER_TEMP/lane-result/plan.json")
+          fi
+          python3 .garden/nursery-cli/garden.py "${ARGS[@]}"
+
+      - name: Upload plan result
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: garden-lane-result-plan
+          path: ${{ runner.temp }}/lane-result/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # Each lane is its own machine with its own runner ID. `plan` can end in an error because of
+  # one target and still name lanes for the others.
+  lane:
+    needs: plan
+    if: ${{ !cancelled() && needs.plan.outputs.has_lanes == 'true' }}
+    name: lane (${{ matrix.lane.id }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(needs.plan.outputs.max_parallel) }}
+      matrix:
+        lane: ${{ fromJSON(needs.plan.outputs.lanes) }}
+    steps:
+      - name: Checkout control plane
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Checkout Nursery CLI
+        uses: actions/checkout@v4
+        with:
+          repository: s-hiraoku/hiraoku-software-garden
+          ref: v0.9.0
           path: .garden/nursery-cli
           persist-credentials: false
 
@@ -111,7 +261,7 @@ jobs:
       - name: Prepare target dependencies
         continue-on-error: true
         env:
-          WORKER_REPOS: ${{ inputs.repo || vars.GARDEN_WORKER_REPOS }}
+          WORKER_REPOS: ${{ matrix.lane.repo || inputs.repo || vars.GARDEN_WORKER_REPOS }}
         run: |
           # Empty WORKER_REPOS means every registered target.
           selected() { [ -z "${WORKER_REPOS// /}" ] || [[ " $WORKER_REPOS " == *" $1 "* ]]; }
@@ -147,7 +297,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           # Targets for this run: the dispatch input, else repository variable
           # GARDEN_WORKER_REPOS (space-separated IDs), else every registered target.
-          WORKER_REPOS: ${{ inputs.repo || vars.GARDEN_WORKER_REPOS }}
+          WORKER_REPOS: ${{ matrix.lane.repo || inputs.repo || vars.GARDEN_WORKER_REPOS }}
         run: |
           ARGS=(--catalog garden.toml doctor --cloud-worker --json)
           read -r -a REPOS <<< "$WORKER_REPOS"
@@ -163,12 +313,13 @@ jobs:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          WORKER_REPOS: ${{ inputs.repo || vars.GARDEN_WORKER_REPOS }}
           # Read-only fetch of this Control Plane's approval branch during PR care
           # (the machine identity is not a Control Plane collaborator).
           GARDEN_CONTROL_PLANE_TOKEN: ${{ github.token }}
+          LANE_ID: ${{ matrix.lane.id }}
+          PLAN_ID: ${{ needs.plan.outputs.plan_id }}
+          WORKER_REPOS: ${{ matrix.lane.repo || inputs.repo || vars.GARDEN_WORKER_REPOS }}
           WORKER_FLOW: ${{ inputs.flow }}
-          WORKER_DRY_RUN: ${{ inputs.dry_run || 'false' }}
           # Disposable VM opt-in (§9.4): set repository variable GARDEN_TRUST_PR_CODE=true
           # only on ephemeral CI runners when OS bwrap is restricted, or pass --sandbox-cmd.
           GARDEN_TRUST_PR_CODE: ${{ vars.GARDEN_TRUST_PR_CODE || 'false' }}
@@ -178,24 +329,76 @@ jobs:
           fi
           # External targets are cloned fresh on this disposable runner.
           ARGS=(--catalog garden.toml worker --once --runner-id cloud-ci --clean-clone-cache .garden/clones --json)
+          ARGS+=("--lane=$LANE_ID" "--plan-id=$PLAN_ID" "--result-file=$RUNNER_TEMP/lane-result/lane.json")
           read -r -a REPOS <<< "$WORKER_REPOS"
           for r in "${REPOS[@]}"; do ARGS+=("--repo=$r"); done
           if [ -n "$WORKER_FLOW" ]; then
             ARGS+=("--flow=$WORKER_FLOW")
-          fi
-          if [ "$WORKER_DRY_RUN" = "true" ]; then
-            ARGS+=(--dry-run)
           fi
           if [ "$GARDEN_TRUST_PR_CODE" = "true" ]; then
             ARGS+=(--trust-pr-code)
           fi
           python3 .garden/nursery-cli/garden.py "${ARGS[@]}"
 
+      - name: Upload lane result
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: garden-lane-result-${{ matrix.lane.id }}
+          path: ${{ runner.temp }}/lane-result/
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Upload worker run artifacts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
-          name: garden-cloud-worker-runs
+          name: garden-cloud-worker-runs-${{ matrix.lane.id }}
           path: gardens/*/runs/
           if-no-files-found: ignore
           retention-days: 30
+
+  # Records what the plan and the lanes used, also when one was lost, and wakes the worker once more when
+  # another Issue can start. The only job that may write to this repository (to send that wake);
+  # it runs no agent and gets no token for the targets.
+  finish:
+    needs: [plan, lane]
+    if: ${{ always() && needs.plan.outputs.needs_finish == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout control plane
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Checkout Nursery CLI
+        uses: actions/checkout@v4
+        with:
+          repository: s-hiraoku/hiraoku-software-garden
+          ref: v0.9.0
+          path: .garden/nursery-cli
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Download lane results
+        uses: actions/download-artifact@v7
+        with:
+          pattern: garden-lane-result-*
+          path: ${{ runner.temp }}/lane-results
+
+      - name: Record the run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GARDEN_STATE_TOKEN: ${{ secrets.GARDEN_STATE_TOKEN }}
+          PLAN_ID: ${{ needs.plan.outputs.plan_id }}
+        run: |
+          python3 .garden/nursery-cli/garden.py --catalog garden.toml worker \
+            "--finish=$RUNNER_TEMP/lane-results" "--plan-id=$PLAN_ID" --runner-id cloud-ci --json

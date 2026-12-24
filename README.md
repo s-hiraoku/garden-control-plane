@@ -22,7 +22,7 @@
 
 `hiraoku-agent-base` は Node.js と npm の版の完全一致を求めるため、両ワークフローは対象の `main` の `.node-version` と `package.json` から版を読みます。このリポジトリに版を書き写す必要はありません。
 
-`worker.yml` は、対象を扱う前に依存を取得します。`shift-log` は `gardens/shift-log/harness/prepare_worker.sh`（固定版の pnpm を含む）、`hiraoku-agent-base` と `kobitokey-studio` は `scripts/prepare_npm_worker.sh` を使います。PR の世話のチェックはネットワークのないサンドボックスで動くため、取得済みの依存から復元します。
+`worker.yml` は、着手する Issue を決める `plan`、ガーデンごとに並列で処理する `lane`、結果を記録する `finish` の三つのジョブで動きます。`lane` は、対象を扱う前に依存を取得します。`shift-log` は `gardens/shift-log/harness/prepare_worker.sh`（固定版の pnpm を含む）、`hiraoku-agent-base` と `kobitokey-studio` は `scripts/prepare_npm_worker.sh` を使います。PR の世話のチェックはネットワークのないサンドボックスで動くため、取得済みの依存から復元します。
 
 クラウドワーカーの対象は、リポジトリ変数 `GARDEN_WORKER_REPOS`（空白区切りの repo ID）で絞れます。変数がなければ、カタログに登録した全リポジトリが対象です。
 
