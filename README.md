@@ -74,21 +74,22 @@ garden --catalog garden.toml work --repo hiraoku-agent-base --issue <番号> --f
 
 ## 3. Mac のワーカー
 
-クラウドでは契約の枠で動かせないエージェントや、macOS でしか確かめられない仕事は、ログイン済みの Mac で動かします。どのガーデンを Mac が受け持ち、どのエージェントで実装するかは、`garden.toml` の `[worker.runners.mac]` で決めます。
+クラウドでは契約の枠で動かせないエージェントや、macOS でしか確かめられない仕事は、ログイン済みの Mac で動かします。
 
-```toml
-[worker.runners.mac]
-repos = ["kokokamo"]
-default_agent = "antigravity"
-```
+| 決めること | 書く場所 |
+| --- | --- |
+| クラウドが実装するガーデン | `garden.toml` の `[loops.implement].repos` |
+| Mac が実装するガーデン | 上に書かなかったガーデン（今は kokokamo だけ） |
+| クラウドが使うエージェント | `garden.toml` の `[worker].default_agent` |
+| Mac が使うエージェント | 各ガーデンの `garden.toml` の `[workflow].default_agent` |
 
-Issue に付けるラベルは、どこで実装する場合も `garden:ready` です。クラウドワーカーは、Mac が受け持つガーデンの Issue には着手しません。エージェントや担当を替えるときも、Issue のラベルは変えません。
+Issue に付けるラベルは、どこで実装する場合も `garden:ready` です。一つのガーデンを両方が受け持つことはないので、同じ Issue を取り合いません。エージェントや担当を替えるときも、設定だけを変え、Issue のラベルは変えません。ガーデンを足したら、クラウドで実装するものは `repos` にも足します。
 
 ```sh
 # 候補の確認だけ（書き込みなし）
 scripts/mac_worker.sh --dry-run
 
-# 受け持つガーデンの garden:ready の Issue を1件実装して PR を出す
+# Mac が受け持つガーデンの garden:ready の Issue を1件実装して PR を出す
 scripts/mac_worker.sh
 ```
 

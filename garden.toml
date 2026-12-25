@@ -1,7 +1,7 @@
 # Software Garden Control Plane catalog
 [hub]
 id = "hiraoku-hub"
-nursery_ref = "v0.10.1"
+nursery_ref = "v0.10.0"
 
 # クラウドワーカー（MVP-11）。worker.yml が承認ブランチ上のこの設定を読む。
 [worker]
@@ -30,12 +30,6 @@ max_parallel_per_garden = 3     # 見積もったファイルが重ならない 
 # 文書ごとの控えを並べた自動更新のファイル。別の文書を直した PR どうしは、そのままマージできる。
 overlap_ignore = ["verification/design/contract.json"]
 
-# クラウドではなく Mac が実装するガーデン。Issue のラベルはどちらも garden:ready。
-# 担当やエージェントを替えるときは、ここだけを変える（ナーサリーの worker-launchd.md）。
-[worker.runners.mac]
-repos = ["kokokamo"]
-default_agent = "antigravity"
-
 # 運用ループ（ナーサリーの worker-cloud.md §3.4）。PR の世話と Issue の実装を別々に動かす。
 # 主役は対象リポジトリからの起床通知で、every の定期起動は届かなかった分を拾う保険。
 # 見回りはプログラムが GitHub の状態を読むだけで、直すものがあるときだけエージェントを起動する。
@@ -45,11 +39,15 @@ every = "15m"
 schedulers = ["github_actions", "launchd"]
 runs_on = "github_actions"
 
+# repos に書いたガーデンの Issue はクラウドが実装し、書いていないガーデンの Issue は Mac が
+# 実装する（scripts/mac_worker.sh）。Issue のラベルはどちらも garden:ready。
+# Mac が使うエージェントは、各ガーデンの [workflow].default_agent で決める。
 [loops.implement]
 run = "implement"
 every = "30m"
 schedulers = ["github_actions"]
 runs_on = "github_actions"
+repos = ["hiraoku-agent-base", "hirastack", "kobitokey-studio", "shift-log", "hiraoku-software-garden"]
 
 [repositories]
 
