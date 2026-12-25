@@ -27,6 +27,21 @@
 
 クラウドワーカーの対象は、リポジトリ変数 `GARDEN_WORKER_REPOS`（空白区切りの repo ID）で絞れます。変数がなければ、カタログに登録した全リポジトリが対象です。
 
+### クラウドワーカーのエージェントを入れ替える
+
+定義と認証が済んでいるエージェントは、リポジトリ変数だけで切り替えられます。変数がなければ、各ガーデンの `default_agent` で動きます。
+
+| 変数 | 内容 |
+| --- | --- |
+| `GARDEN_WORKER_AGENT` | 主に使うエージェント（例: `claude`） |
+| `GARDEN_WORKER_FALLBACK_AGENTS` | 利用上限や認証エラーのときに切り替える順番（例: `codex`、空白区切り） |
+| `GARDEN_AGENT_NPM_PACKAGES` | ランナーに入れる CLI の npm パッケージ（空白区切り） |
+| `GARDEN_PSTACK_ADAPTER` | pstack のスキルを入れるエージェント（空白区切り） |
+
+一回だけ試すときは、Actions → Garden Cloud Worker → Run workflow の `agent` に名前を入れます。
+
+新しいエージェントを足すときは、各ガーデンの `garden.toml` に `[agents.<名前>]` を書き、`worker.yml` の `env` に認証のシークレットを渡す行を足します。従量課金の API キーを登録すると、契約の枠ではなく API の料金がかかることがあります。
+
 ## 1. Commit Status 書き戻しの有効化
 
 リポジトリ変数 `GARDEN_POST_COMMIT_STATUS=true` を設定済みです。対象リポジトリへ Commit Status（`garden/hiraoku-hub/verify`）を書き戻すには、`Commit statuses: Read and write` + `Contents: Read` 権限を持つ Fine-grained PAT を `GARDEN_TARGET_TOKEN` シークレットへ登録してください：
