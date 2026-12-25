@@ -30,6 +30,7 @@ kind = "check"
 command = ["sh", "-c", "\"$GARDEN_DIR/harness/run_nursery_check.sh\" formal-verify"]
 timeout_sec = 180
 covers = ["INV-001"]
+verifies = ["formal"]
 required_evidence = ["formal.json"]
 status = "active"
 
@@ -46,6 +47,7 @@ kind = "check"
 command = ["sh", "-c", "\"$GARDEN_DIR/harness/run_nursery_check.sh\" unit-tests"]
 timeout_sec = 420
 covers = ["AC-001"]
+verifies = ["tests"]
 status = "active"
 
 [agents.antigravity]

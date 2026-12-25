@@ -1,21 +1,32 @@
 name: Garden Cloud Worker
 
 on:
+  # garden-loops:triggers:begin (written by `garden loop register`; edits here are lost)
   schedule:
-    - cron: '*/30 * * * *'
+    - cron: '7,22,37,52 * * * *'  # pr-care
+    - cron: '11,41 * * * *'  # implement
   # Wake-up signal (cloud-worker design §6.2): `garden hub wake` or any sender
   # with dispatch rights only wakes the worker. The event payload is never read;
   # the worker re-selects work from the targets' current state.
   repository_dispatch:
-    types: [garden-wake]
+    types: [garden-wake, garden-wake-pr-care, garden-wake-implement]
+  # garden-loops:triggers:end
   workflow_dispatch:
     inputs:
+      loop:
+        description: 'Optional operation loop to run (a name under [loops]; empty = the implement loop)'
+        required: false
+        default: ''
       repo:
         description: 'Optional repository ID(s) to process, space-separated (empty = GARDEN_WORKER_REPOS or all targets)'
         required: false
         default: ''
       flow:
         description: 'Optional flow name override'
+        required: false
+        default: ''
+      agent:
+        description: 'Optional primary agent override (e.g. claude or codex; empty = GARDEN_WORKER_AGENT or [worker].default_agent)'
         required: false
         default: ''
       dry_run:
@@ -27,10 +38,16 @@ on:
 permissions:
   contents: read
 
-# One run at a time for the whole workflow. Only the lanes of one run work in parallel.
+# garden-loops:select:begin (written by `garden loop register`; edits here are lost)
+# The wake-up type, the cron line or the manual input names the operation loop. Loops run
+# side by side; one loop runs once at a time, and only its lanes work in parallel.
+env:
+  GARDEN_LOOP: ${{ inputs.loop || (github.event.action == 'garden-wake-pr-care' || github.event.schedule == '7,22,37,52 * * * *') && 'pr-care' || 'implement' }}
+  GARDEN_LOOP_TRIGGER: ${{ github.event_name }}
 concurrency:
-  group: garden-worker-hiraoku-hub
+  group: garden-worker-hiraoku-hub-${{ inputs.loop || (github.event.action == 'garden-wake-pr-care' || github.event.schedule == '7,22,37,52 * * * *') && 'pr-care' || 'implement' }}
   cancel-in-progress: false
+# garden-loops:select:end
 
 jobs:
   # Decides which Issues start and splits them into lanes (worker-schedule design §7).
@@ -55,7 +72,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: s-hiraoku/hiraoku-software-garden
-          ref: v0.9.2
+          ref: v0.10.0
           path: .garden/nursery-cli
           persist-credentials: false
 
@@ -127,10 +144,17 @@ jobs:
           # Targets for this run: the dispatch input, else repository variable
           # GARDEN_WORKER_REPOS (space-separated IDs), else every registered target.
           WORKER_REPOS: ${{ inputs.repo || vars.GARDEN_WORKER_REPOS }}
+          WORKER_AGENT: ${{ inputs.agent || vars.GARDEN_WORKER_AGENT }}
+          WORKER_FALLBACK_AGENTS: ${{ vars.GARDEN_WORKER_FALLBACK_AGENTS }}
         run: |
           ARGS=(--catalog garden.toml doctor --cloud-worker --json)
           read -r -a REPOS <<< "$WORKER_REPOS"
           for r in "${REPOS[@]}"; do ARGS+=("--repo=$r"); done
+          if [ -n "$WORKER_AGENT" ]; then
+            ARGS+=("--agent=$WORKER_AGENT")
+          fi
+          read -r -a FALLBACKS <<< "$WORKER_FALLBACK_AGENTS"
+          for fb in "${FALLBACKS[@]}"; do ARGS+=("--fallback-agent=$fb"); done
           python3 .garden/nursery-cli/garden.py "${ARGS[@]}"
 
       - name: Plan the lanes
@@ -148,6 +172,8 @@ jobs:
           GARDEN_CONTROL_PLANE_TOKEN: ${{ github.token }}
           WORKER_REPOS: ${{ inputs.repo || vars.GARDEN_WORKER_REPOS }}
           WORKER_FLOW: ${{ inputs.flow }}
+          WORKER_AGENT: ${{ inputs.agent || vars.GARDEN_WORKER_AGENT }}
+          WORKER_FALLBACK_AGENTS: ${{ vars.GARDEN_WORKER_FALLBACK_AGENTS }}
           WORKER_DRY_RUN: ${{ inputs.dry_run || 'false' }}
         run: |
           if [ -n "$GH_TOKEN" ]; then
@@ -158,6 +184,14 @@ jobs:
           for r in "${REPOS[@]}"; do ARGS+=("--repo=$r"); done
           if [ -n "$WORKER_FLOW" ]; then
             ARGS+=("--flow=$WORKER_FLOW")
+          fi
+          if [ -n "$WORKER_AGENT" ]; then
+            ARGS+=("--agent=$WORKER_AGENT")
+          fi
+          read -r -a FALLBACKS <<< "$WORKER_FALLBACK_AGENTS"
+          for fb in "${FALLBACKS[@]}"; do ARGS+=("--fallback-agent=$fb"); done
+          if [ -n "$GARDEN_LOOP" ]; then
+            ARGS+=("--loop=$GARDEN_LOOP")
           fi
           if [ "$WORKER_DRY_RUN" = "true" ]; then
             ARGS+=(--dry-run)
@@ -199,7 +233,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: s-hiraoku/hiraoku-software-garden
-          ref: v0.9.2
+          ref: v0.10.0
           path: .garden/nursery-cli
           persist-credentials: false
 
@@ -304,10 +338,17 @@ jobs:
           # Targets for this run: the dispatch input, else repository variable
           # GARDEN_WORKER_REPOS (space-separated IDs), else every registered target.
           WORKER_REPOS: ${{ matrix.lane.repo || inputs.repo || vars.GARDEN_WORKER_REPOS }}
+          WORKER_AGENT: ${{ inputs.agent || vars.GARDEN_WORKER_AGENT }}
+          WORKER_FALLBACK_AGENTS: ${{ vars.GARDEN_WORKER_FALLBACK_AGENTS }}
         run: |
           ARGS=(--catalog garden.toml doctor --cloud-worker --json)
           read -r -a REPOS <<< "$WORKER_REPOS"
           for r in "${REPOS[@]}"; do ARGS+=("--repo=$r"); done
+          if [ -n "$WORKER_AGENT" ]; then
+            ARGS+=("--agent=$WORKER_AGENT")
+          fi
+          read -r -a FALLBACKS <<< "$WORKER_FALLBACK_AGENTS"
+          for fb in "${FALLBACKS[@]}"; do ARGS+=("--fallback-agent=$fb"); done
           python3 .garden/nursery-cli/garden.py "${ARGS[@]}"
 
       - name: Run Garden cloud worker (--once)
@@ -326,6 +367,8 @@ jobs:
           PLAN_ID: ${{ needs.plan.outputs.plan_id }}
           WORKER_REPOS: ${{ matrix.lane.repo || inputs.repo || vars.GARDEN_WORKER_REPOS }}
           WORKER_FLOW: ${{ inputs.flow }}
+          WORKER_AGENT: ${{ inputs.agent || vars.GARDEN_WORKER_AGENT }}
+          WORKER_FALLBACK_AGENTS: ${{ vars.GARDEN_WORKER_FALLBACK_AGENTS }}
           # Disposable VM opt-in (§9.4): set repository variable GARDEN_TRUST_PR_CODE=true
           # only on ephemeral CI runners when OS bwrap is restricted, or pass --sandbox-cmd.
           GARDEN_TRUST_PR_CODE: ${{ vars.GARDEN_TRUST_PR_CODE || 'false' }}
@@ -340,6 +383,14 @@ jobs:
           for r in "${REPOS[@]}"; do ARGS+=("--repo=$r"); done
           if [ -n "$WORKER_FLOW" ]; then
             ARGS+=("--flow=$WORKER_FLOW")
+          fi
+          if [ -n "$WORKER_AGENT" ]; then
+            ARGS+=("--agent=$WORKER_AGENT")
+          fi
+          read -r -a FALLBACKS <<< "$WORKER_FALLBACK_AGENTS"
+          for fb in "${FALLBACKS[@]}"; do ARGS+=("--fallback-agent=$fb"); done
+          if [ -n "$GARDEN_LOOP" ]; then
+            ARGS+=("--loop=$GARDEN_LOOP")
           fi
           if [ "$GARDEN_TRUST_PR_CODE" = "true" ]; then
             ARGS+=(--trust-pr-code)
@@ -388,7 +439,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: s-hiraoku/hiraoku-software-garden
-          ref: v0.9.2
+          ref: v0.10.0
           path: .garden/nursery-cli
           persist-credentials: false
 
@@ -409,5 +460,8 @@ jobs:
           GARDEN_STATE_TOKEN: ${{ secrets.GARDEN_STATE_TOKEN }}
           PLAN_ID: ${{ needs.plan.outputs.plan_id }}
         run: |
-          python3 .garden/nursery-cli/garden.py --catalog garden.toml worker \
-            "--finish=$RUNNER_TEMP/lane-results" "--plan-id=$PLAN_ID" --runner-id cloud-ci --json
+          ARGS=(--catalog garden.toml worker "--finish=$RUNNER_TEMP/lane-results" "--plan-id=$PLAN_ID" --runner-id cloud-ci --json)
+          if [ -n "$GARDEN_LOOP" ]; then
+            ARGS+=("--loop=$GARDEN_LOOP")
+          fi
+          python3 .garden/nursery-cli/garden.py "${ARGS[@]}"

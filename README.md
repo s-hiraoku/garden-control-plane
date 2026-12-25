@@ -25,7 +25,26 @@
 
 `worker.yml` は、着手する Issue を決める `plan`、ガーデンごとに並列で処理する `lane`、結果を記録する `finish` の三つのジョブで動きます。`lane` は、対象を扱う前に依存を取得します。`shift-log` は `gardens/shift-log/harness/prepare_worker.sh`（固定版の pnpm を含む）、`hiraoku-agent-base` と `kobitokey-studio` は `scripts/prepare_npm_worker.sh` を使います。PR の世話のチェックはネットワークのないサンドボックスで動くため、取得済みの依存から復元します。
 
+PR の世話（`pr-care`、15 分ごと）と Issue の実装（`implement`、30 分ごと）は、`garden.toml` の `[loops]` に分けて書いた別々の運用ループです。実装が動いている間も PR の世話は待ちません。主に動かすのは対象リポジトリからの起床通知で、定期起動は届かなかった分を拾う保険です。間隔を変えるときは `garden.toml` を直し、`garden loop register <名前> --scheduler github_actions --apply` で `worker.yml` に反映します。登録と直近の実行は `garden loop check` で確かめます。
+
+`kobitokey-studio`、`hiraoku-agent-base`、`shift-log` の `ui_smoke` は、対象が持つ Playwright の画面テストを必須チェックとして動かします。ブラウザは実行環境に入っている Chrome を使います。ブラウザがないとき、使うポートがふさがっているとき、画面テストが入る前のブランチのときは、不合格ではなく `INCONCLUSIVE` になります。
+
 クラウドワーカーの対象は、リポジトリ変数 `GARDEN_WORKER_REPOS`（空白区切りの repo ID）で絞れます。変数がなければ、カタログに登録した全リポジトリが対象です。
+
+### クラウドワーカーのエージェントを入れ替える
+
+定義と認証が済んでいるエージェントは、リポジトリ変数だけで切り替えられます。変数がなければ、`garden.toml` の `[worker].default_agent` で動きます。
+
+| 変数 | 内容 |
+| --- | --- |
+| `GARDEN_WORKER_AGENT` | 主に使うエージェント（例: `claude`） |
+| `GARDEN_WORKER_FALLBACK_AGENTS` | 利用上限や認証エラーのときに切り替える順番（例: `codex`、空白区切り） |
+| `GARDEN_AGENT_NPM_PACKAGES` | ランナーに入れる CLI の npm パッケージ（空白区切り） |
+| `GARDEN_PSTACK_ADAPTER` | pstack のスキルを入れるエージェント（空白区切り） |
+
+一回だけ試すときは、Actions → Garden Cloud Worker → Run workflow の `agent` に名前を入れます。
+
+新しいエージェントを足すときは、各ガーデンの `garden.toml` に `[agents.<名前>]` を書き、`worker.yml` の `env` に認証のシークレットを渡す行を足します。従量課金の API キーを登録すると、契約の枠ではなく API の料金がかかることがあります。
 
 ## 1. Commit Status 書き戻しの有効化
 
@@ -72,4 +91,4 @@ scripts/mac_agy_worker.sh --dry-run
 scripts/mac_agy_worker.sh
 ```
 
-Mac のワーカーは、出した PR の CI とレビューの指摘にもその実行の中で対応します。待ち時間の上限を過ぎた後に付いた指摘は、クラウドワーカーも対応しません（クラウドは機械用アカウントの PR だけを扱います）。
+Mac のワーカーは PR を作ったところで終わります。CI の失敗やレビュー指摘への対応は、クラウドワーカーが引き継ぎ、`garden:pr-ready` が付くまで進めます（`garden.toml` の `care_pr_authors`）。引き継ぐのはワーカーが作った PR だけで、手で作った PR には触りません。
