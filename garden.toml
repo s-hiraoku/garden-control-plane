@@ -1,7 +1,7 @@
 # Software Garden Control Plane catalog
 [hub]
 id = "hiraoku-hub"
-nursery_ref = "v0.10.0"
+nursery_ref = "v0.11.0"
 
 # クラウドワーカー（MVP-11）。worker.yml が承認ブランチ上のこの設定を読む。
 [worker]
@@ -13,7 +13,7 @@ max_prs_per_run = 5
 daily_cost_usd = 50.0           # 使用量の目安。契約の枠で動かすときも、この額に達すると新しく動かさない
 daily_max_runs = 100            # 契約の枠で動かすための上限。全リポジトリの実装、PR の世話、見積もりの合計
 trusted_reviewers = []
-care_pr_authors = ["s-hiraoku"]   # Mac の agy ワーカーが作った PR も、クラウドが Merge Ready まで世話する
+care_pr_authors = ["s-hiraoku"]   # Mac のワーカーが作った PR も、クラウドが Merge Ready まで世話する
 
 [worker.state]
 backend = "git_branch"
@@ -39,11 +39,32 @@ every = "15m"
 schedulers = ["github_actions", "launchd"]
 runs_on = "github_actions"
 
+# repos に書いたガーデンの Issue はクラウドが実装し、書いていないガーデンの Issue は Mac が
+# 実装する（scripts/mac_worker.sh）。Issue のラベルはどちらも garden:ready。
+# Mac が使うエージェントは、各ガーデンの [workflow].default_agent で決める。
 [loops.implement]
 run = "implement"
 every = "30m"
 schedulers = ["github_actions"]
 runs_on = "github_actions"
+repos = ["hiraoku-agent-base", "hirastack", "kobitokey-studio", "shift-log", "hiraoku-software-garden"]
+
+# ガーデンの出来事を外のエージェントに知らせる（ナーサリーの worker-cloud.md §3.5）。
+# ここに書くのは秘密の名前だけ。値はこのリポジトリの Actions の Secrets に登録する。
+# 知らせを受けて何をするかは、エージェントの側で決める。
+[hooks.muse]
+via = "mail"                    # 宛先は Muse Mail
+events = ["pr_ready", "needs_human", "loop_stale"]
+to_env = "GARDEN_HOOK_MUSE_TO"
+from_env = "GARDEN_HOOK_MAIL_FROM"
+smtp_env = "GARDEN_HOOK_MAIL_SMTP"
+
+[hooks.dots]
+via = "mail"                    # 宛先は Dotmail
+events = ["pr_ready", "needs_human", "loop_stale"]
+to_env = "GARDEN_HOOK_DOTS_TO"
+from_env = "GARDEN_HOOK_MAIL_FROM"
+smtp_env = "GARDEN_HOOK_MAIL_SMTP"
 
 [repositories]
 
