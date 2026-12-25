@@ -19,7 +19,7 @@ on:
         required: false
         default: ''
       agent:
-        description: 'Optional primary agent override (e.g. claude or codex; empty = GARDEN_WORKER_AGENT or the garden default)'
+        description: 'Optional primary agent override (e.g. claude or codex; empty = GARDEN_WORKER_AGENT or [worker].default_agent)'
         required: false
         default: ''
       dry_run:
