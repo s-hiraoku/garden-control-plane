@@ -11,7 +11,7 @@
 | `kobitokey-studio` | `s-hiraoku/kobitokey-studio` | `src/**` | `claude` (`antigravity` / `codex` 併設) |
 | `shift-log` | `s-hiraoku/shift-log` | `apps/**`, `packages/**`, `services/**` | `claude` (`antigravity` / `codex` 併設) |
 | `hiraoku-software-garden` | `s-hiraoku/hiraoku-software-garden` | `src/**`, `tests/**`, `docs/**`, `templates/**` | `claude` (`antigravity` / `codex` 併設) |
-| `kokokamo` | `s-hiraoku/kokokamo` | `src/**`, `tests/**`, `docs/**` | `claude` (`antigravity` / `codex` 併設) |
+| `kokokamo` | `s-hiraoku/kokokamo` | `src/**`, `tests/**`, `docs/**` | `antigravity` (`claude` / `codex` 併設) |
 
 - 毎時の `hub-watch.yml` は `verify`（常に `observe_only`）のみを実行するため、Issue に `garden:ready` を付けてワーカーを起動しない限りコード変更や PR 作成は起きません。
 
@@ -94,23 +94,25 @@ garden --catalog garden.toml worker --clean-clone-cache .garden/clones --once --
 garden --catalog garden.toml work --repo hiraoku-agent-base --issue <番号> --flow implement
 ```
 
-## 3. Mac の agy ワーカー
+## 3. Mac のワーカー
 
-クラウドワーカーは Claude で動きます。agy（Antigravity CLI）は、契約の枠で使うために対話でのログインが要るので、ログイン済みの Mac で動かします。
+クラウドでは契約の枠で動かせないエージェントや、macOS でしか確かめられない仕事は、ログイン済みの Mac で動かします。
 
-| 動かす場所 | エージェント | 拾うラベル |
-| --- | --- | --- |
-| GitHub Actions（`worker.yml`） | `claude` | `garden:ready` |
-| Mac（`scripts/mac_agy_worker.sh`） | `antigravity` | `garden:ready-agy` |
+| 決めること | 書く場所 |
+| --- | --- |
+| クラウドが実装するガーデン | `garden.toml` の `[loops.implement].repos` |
+| Mac が実装するガーデン | 上に書かなかったガーデン（今は kokokamo だけ） |
+| クラウドが使うエージェント | `garden.toml` の `[worker].default_agent` |
+| Mac が使うエージェント | 各ガーデンの `garden.toml` の `[workflow].default_agent` |
 
-一つの Issue には、どちらか片方のラベルだけを付けます。両方を付けると、二つのワーカーが同じ Issue に着手するおそれがあります。
+Issue に付けるラベルは、どこで実装する場合も `garden:ready` です。一つのガーデンを両方が受け持つことはないので、同じ Issue を取り合いません。エージェントや担当を替えるときも、設定だけを変え、Issue のラベルは変えません。ガーデンを足したら、クラウドで実装するものは `repos` にも足します。
 
 ```sh
 # 候補の確認だけ（書き込みなし）
-scripts/mac_agy_worker.sh --dry-run
+scripts/mac_worker.sh --dry-run
 
-# garden:ready-agy の Issue を1件実装して PR を出す
-scripts/mac_agy_worker.sh
+# Mac が受け持つガーデンの garden:ready の Issue を1件実装して PR を出す
+scripts/mac_worker.sh
 ```
 
 Mac のワーカーは PR を作ったところで終わります。CI の失敗やレビュー指摘への対応は、クラウドワーカーが引き継ぎ、`garden:pr-ready` が付くまで進めます（`garden.toml` の `care_pr_authors`）。引き継ぐのはワーカーが作った PR だけで、手で作った PR には触りません。

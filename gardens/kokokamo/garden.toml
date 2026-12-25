@@ -21,7 +21,7 @@ mode = "propose_pr"
 allowed_paths = ["Package.swift", ".gitignore", "src/**", "tests/**", "docs/**"]
 forbidden_paths = [".garden/**", ".github/workflows/**", "docs/specs/**"]
 max_retries = 2
-max_duration_sec = 1200
+max_duration_sec = 1800
 max_cost_usd = 2.0
 require_checks = ["zero_pollution", "docs_check"]
 
@@ -41,8 +41,10 @@ status = "active"
 
 [agents.antigravity]
 adapter = "antigravity"
-command = ["agy", "--sandbox", "--dangerously-skip-permissions", "--new-project", "--output-format", "text", "-p", "{prompt}"]
-timeout_sec = 600
+command = ["agy", "--sandbox", "--dangerously-skip-permissions", "--new-project", "--output-format", "text", "-p", """{prompt}
+
+変更後は、実装とテストが揃っているかを `swift build --disable-sandbox` と `swift test --disable-sandbox` で確かめる。--disable-sandbox は、エージェントの隔離の中で Swift の隔離を重ねられないために要る。この環境で実行できない確認は報告に書く（PR では GitHub Actions の macOS がビルドとテストを確かめる）。"""]
+timeout_sec = 1200
 # agy は費用を返さない。契約の枠で動かすため、費用不明を許す
 allow_unknown_cost = true
 
@@ -68,8 +70,9 @@ timeout_sec = 600
 max_cost_usd = 1.5
 
 [workflow]
-# クラウドワーカー（worker.yml）には antigravity を入れられないため、Claude Code を既定にする。
-default_agent = "claude"
+# Issue の実装は Mac のワーカー（scripts/mac_worker.sh）が、このエージェントで行う。
+# PR の世話はクラウドワーカーが、garden.toml の [worker].default_agent で行う。
+default_agent = "antigravity"
 
 [pr_watch]
 # CodeRabbit などの信頼するレビュアーのレビュー完了を待ってから garden:pr-ready を付ける。
