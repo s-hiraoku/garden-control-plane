@@ -2,7 +2,8 @@
 # Mac で agy（Antigravity CLI）のワーカーを1回動かす。
 #
 # クラウドワーカー（Claude）は garden:ready、こちらは garden:ready-agy だけを拾うので、
-# 同じ Issue を取り合わない。引数はそのまま `garden worker` に渡る（例: --dry-run）。
+# 同じ Issue を取り合わない。PR を作ったら終わり、CI とレビューへの対応はクラウドが引き継ぐ
+# （garden.toml の care_pr_authors）。引数はそのまま `garden worker` に渡る（例: --dry-run）。
 set -eu
 cd "$(dirname "$0")/.."
 
@@ -42,5 +43,5 @@ if [ "$(git -C "$NURSERY" describe --tags --exact-match 2>/dev/null || true)" !=
 fi
 
 exec python3 "$NURSERY/garden.py" --catalog "$CATALOG" worker --once \
-  --ready-label garden:ready-agy --agent antigravity --max-issues 1 \
+  --ready-label garden:ready-agy --agent antigravity --max-issues 1 --no-watch \
   --clean-clone-cache .garden/clones --json "$@"

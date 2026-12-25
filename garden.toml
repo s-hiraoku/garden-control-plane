@@ -1,17 +1,19 @@
 # Software Garden Control Plane catalog
 [hub]
 id = "hiraoku-hub"
-nursery_ref = "v0.9.2"
+nursery_ref = "v0.9.3"
 
 # クラウドワーカー（MVP-11）。worker.yml が承認ブランチ上のこの設定を読む。
 [worker]
 runner_id = "cloud-ci"
+default_agent = "claude"          # クラウドで動かすエージェント。全ガーデンに効く（各ガーデンの [agents.*] に定義がある名前）
 max_runtime_sec = 3000          # レーンの準備の時間を見込み、worker.yml の timeout-minutes（60 分）より短くする
 max_issues_per_run = 25         # 全レーンの合計
 max_prs_per_run = 5
 daily_cost_usd = 50.0           # 使用量の目安。契約の枠で動かすときも、この額に達すると新しく動かさない
 daily_max_runs = 100            # 契約の枠で動かすための上限。全リポジトリの実装、PR の世話、見積もりの合計
 trusted_reviewers = []
+care_pr_authors = ["s-hiraoku"]   # Mac の agy ワーカーが作った PR も、クラウドが Merge Ready まで世話する
 
 [worker.state]
 backend = "git_branch"
