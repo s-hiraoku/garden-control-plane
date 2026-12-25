@@ -36,7 +36,7 @@ forbidden_paths = [
 max_retries = 2
 max_duration_sec = 1200
 max_cost_usd = 2.0
-require_checks = ["toolchain", "relay_e2e", "typecheck_and_test", "design_contract"]
+require_checks = ["toolchain", "relay_e2e", "typecheck_and_test", "design_contract", "ui_smoke"]
 
 [checks.toolchain]
 kind = "check"
@@ -74,8 +74,20 @@ timeout_sec = 180
 covers = ["AC-004"]
 status = "active"
 
+# 対象が持つ Playwright の画面テスト。ブラウザは実行環境の Chrome を使う（ubuntu-latest と Mac には入っている）。
+[checks.ui_smoke]
+kind = "check"
+env_allow = ["GARDEN_NODE26_BIN"]
+command = ["sh", "-c", "\"$GARDEN_DIR/harness/run_hab_check.sh\" ui-smoke"]
+timeout_sec = 300
+covers = ["AC-005"]
+verifies = ["ui"]
+required_evidence = ["ui-smoke-result.json"]
+inconclusive_exit_codes = [75]
+status = "active"
+
 [verification]
-# 管理用のダッシュボード（src/admin/web）がある。画面テストはまだない。
+# 管理用のダッシュボード（src/admin/web）がある。
 has_ui = true
 
 [agents.antigravity]
