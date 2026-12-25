@@ -1,7 +1,7 @@
 # Software Garden Control Plane catalog
 [hub]
 id = "hiraoku-hub"
-nursery_ref = "v0.10.0"
+nursery_ref = "v0.10.1"
 
 # クラウドワーカー（MVP-11）。worker.yml が承認ブランチ上のこの設定を読む。
 [worker]
@@ -13,7 +13,7 @@ max_prs_per_run = 5
 daily_cost_usd = 50.0           # 使用量の目安。契約の枠で動かすときも、この額に達すると新しく動かさない
 daily_max_runs = 100            # 契約の枠で動かすための上限。全リポジトリの実装、PR の世話、見積もりの合計
 trusted_reviewers = []
-care_pr_authors = ["s-hiraoku"]   # Mac の agy ワーカーが作った PR も、クラウドが Merge Ready まで世話する
+care_pr_authors = ["s-hiraoku"]   # Mac のワーカーが作った PR も、クラウドが Merge Ready まで世話する
 
 [worker.state]
 backend = "git_branch"
@@ -29,6 +29,12 @@ max_parallel = 25               # 同時に動かすレーンの数（全ガー�
 max_parallel_per_garden = 3     # 見積もったファイルが重ならない Issue だけを同時に進める
 # 文書ごとの控えを並べた自動更新のファイル。別の文書を直した PR どうしは、そのままマージできる。
 overlap_ignore = ["verification/design/contract.json"]
+
+# クラウドではなく Mac が実装するガーデン。Issue のラベルはどちらも garden:ready。
+# 担当やエージェントを替えるときは、ここだけを変える（ナーサリーの worker-launchd.md）。
+[worker.runners.mac]
+repos = ["kokokamo"]
+default_agent = "antigravity"
 
 # 運用ループ（ナーサリーの worker-cloud.md §3.4）。PR の世話と Issue の実装を別々に動かす。
 # 主役は対象リポジトリからの起床通知で、every の定期起動は届かなかった分を拾う保険。

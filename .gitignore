@@ -5,4 +5,3 @@
 .garden/pins/
 gardens/*/runs/
 __pycache__/
-garden.mac.toml

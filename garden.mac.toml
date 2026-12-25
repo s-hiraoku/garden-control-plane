@@ -1,0 +1,49 @@
+# Software Garden Control Plane catalog
+[hub]
+id = "hiraoku-hub"
+nursery_ref = "v0.9.1"
+
+# クラウドワーカー（MVP-11）。worker.yml が承認ブランチ上のこの設定を読む。
+[repositories]
+
+
+[repositories.hiraoku-agent-base]
+mode = "external"
+remote = "https://github.com/s-hiraoku/hiraoku-agent-base.git"
+description = "HAB: エージェント間メッセージ送受信基盤"
+garden_dir = "gardens/hiraoku-agent-base"
+
+
+[repositories.hirastack]
+mode = "external"
+remote = "https://github.com/s-hiraoku/hirastack.git"
+description = "hirastack: ソース引用型デザイン検証コントラクトランナー（Python・無汚染 External）"
+garden_dir = "gardens/hirastack"
+
+
+[repositories.kobitokey-studio]
+mode = "external"
+remote = "https://github.com/s-hiraoku/kobitokey-studio.git"
+description = "KobitoKey Studio: ZMK キーマップ設定 Web アプリ"
+garden_dir = "gardens/kobitokey-studio"
+
+
+[repositories.shift-log]
+mode = "external"
+remote = "https://github.com/s-hiraoku/shift-log.git"
+description = "ShiftLog: 許可制アクティビティ記憶 API・MCP・Web モノレポ"
+garden_dir = "gardens/shift-log"
+
+
+[repositories.hiraoku-software-garden]
+mode = "external"
+remote = "https://github.com/s-hiraoku/hiraoku-software-garden.git"
+description = "Software Garden ナーサリー本体（固定リリース版による外部独立検証）"
+garden_dir = "gardens/hiraoku-software-garden"
+
+
+[repositories.kokokamo]
+mode = "external"
+remote = "https://github.com/s-hiraoku/kokokamo.git"
+description = "ここかも (kokokamo): 視線でだいたいの場所を絞り、キーでクリックする Mac アプリ"
+garden_dir = "gardens/kokokamo"
