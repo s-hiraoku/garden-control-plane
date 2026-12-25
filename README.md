@@ -25,6 +25,8 @@
 
 `worker.yml` は、着手する Issue を決める `plan`、ガーデンごとに並列で処理する `lane`、結果を記録する `finish` の三つのジョブで動きます。`lane` は、対象を扱う前に依存を取得します。`shift-log` は `gardens/shift-log/harness/prepare_worker.sh`（固定版の pnpm を含む）、`hiraoku-agent-base` と `kobitokey-studio` は `scripts/prepare_npm_worker.sh` を使います。PR の世話のチェックはネットワークのないサンドボックスで動くため、取得済みの依存から復元します。
 
+`kobitokey-studio` の `ui_smoke` は、対象が持つ Playwright の画面テストを必須チェックとして動かします。ブラウザは実行環境に入っている Chrome を使います。ブラウザがないときやポート 1420 が使用中のときは、不合格ではなく `INCONCLUSIVE` になります。
+
 クラウドワーカーの対象は、リポジトリ変数 `GARDEN_WORKER_REPOS`（空白区切りの repo ID）で絞れます。変数がなければ、カタログに登録した全リポジトリが対象です。
 
 ## 1. Commit Status 書き戻しの有効化
