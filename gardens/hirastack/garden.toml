@@ -44,6 +44,7 @@ kind = "check"
 command = ["sh", "-c", "\"$GARDEN_DIR/harness/run_hirastack_check.sh\" self-proof"]
 timeout_sec = 300
 covers = ["AC-002"]
+verifies = ["tests"]
 required_evidence = ["hirastack-proof/report.json"]
 status = "active"
 
