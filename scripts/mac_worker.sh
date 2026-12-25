@@ -40,6 +40,10 @@ cloud = loops.get("implement", {}).get("repos")
 if cloud is None:
     # repos を省くと、クラウドが全部のガーデンを受け持つ。
     cloud = list(catalog["repositories"])
+unknown = [r for r in cloud if r not in catalog["repositories"]]
+if unknown:
+    # 書き間違えたガーデンを、Mac の担当とみなさない。
+    sys.exit(f"[loops.implement].repos に知らないガーデンがあります: {', '.join(unknown)}")
 print(catalog["hub"]["nursery_ref"], *(r for r in catalog["repositories"] if r not in cloud))
 PY
 )"

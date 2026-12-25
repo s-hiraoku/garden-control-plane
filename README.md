@@ -11,7 +11,7 @@
 | `kobitokey-studio` | `s-hiraoku/kobitokey-studio` | `src/**` | `claude` (`antigravity` / `codex` 併設) |
 | `shift-log` | `s-hiraoku/shift-log` | `apps/**`, `packages/**`, `services/**` | `claude` (`antigravity` / `codex` 併設) |
 | `hiraoku-software-garden` | `s-hiraoku/hiraoku-software-garden` | `src/**`, `tests/**`, `docs/**`, `templates/**` | `claude` (`antigravity` / `codex` 併設) |
-| `kokokamo` | `s-hiraoku/kokokamo` | `src/**`, `tests/**`, `docs/**` | `claude` (`antigravity` / `codex` 併設) |
+| `kokokamo` | `s-hiraoku/kokokamo` | `src/**`, `tests/**`, `docs/**` | `antigravity` (`claude` / `codex` 併設) |
 
 - 毎時の `hub-watch.yml` は `verify`（常に `observe_only`）のみを実行するため、Issue に `garden:ready` を付けてワーカーを起動しない限りコード変更や PR 作成は起きません。
 
