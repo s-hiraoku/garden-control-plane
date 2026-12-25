@@ -34,6 +34,10 @@ on:
         required: false
         type: boolean
         default: false
+      hook_test:
+        description: 'Only send a ping to this hook (a name under [hooks]); the worker does not run'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -53,6 +57,7 @@ jobs:
   # Decides which Issues start and splits them into lanes (worker-schedule design §7).
   # Without [worker.schedule] mode = "on" there is one lane, "all": an ordinary worker run.
   plan:
+    if: ${{ !inputs.hook_test }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     outputs:
@@ -72,7 +77,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: s-hiraoku/hiraoku-software-garden
-          ref: v0.10.0
+          ref: v0.11.0
           path: .garden/nursery-cli
           persist-credentials: false
 
@@ -233,7 +238,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: s-hiraoku/hiraoku-software-garden
-          ref: v0.10.0
+          ref: v0.11.0
           path: .garden/nursery-cli
           persist-credentials: false
 
@@ -439,7 +444,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: s-hiraoku/hiraoku-software-garden
-          ref: v0.10.0
+          ref: v0.11.0
           path: .garden/nursery-cli
           persist-credentials: false
 
@@ -459,9 +464,48 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GARDEN_STATE_TOKEN: ${{ secrets.GARDEN_STATE_TOKEN }}
           PLAN_ID: ${{ needs.plan.outputs.plan_id }}
+          GARDEN_HOOK_DOTS_TO: ${{ secrets.GARDEN_HOOK_DOTS_TO }}
+          GARDEN_HOOK_MAIL_FROM: ${{ secrets.GARDEN_HOOK_MAIL_FROM }}
+          GARDEN_HOOK_MAIL_SMTP: ${{ secrets.GARDEN_HOOK_MAIL_SMTP }}
+          GARDEN_HOOK_MUSE_TO: ${{ secrets.GARDEN_HOOK_MUSE_TO }}
         run: |
           ARGS=(--catalog garden.toml worker "--finish=$RUNNER_TEMP/lane-results" "--plan-id=$PLAN_ID" --runner-id cloud-ci --json)
           if [ -n "$GARDEN_LOOP" ]; then
             ARGS+=("--loop=$GARDEN_LOOP")
           fi
           python3 .garden/nursery-cli/garden.py "${ARGS[@]}"
+
+  # 宛先に ping だけを送る。エージェントは動かさず、対象のトークンも渡さない。
+  hook_test:
+    if: ${{ inputs.hook_test }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout control plane
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Checkout Nursery CLI
+        uses: actions/checkout@v4
+        with:
+          repository: s-hiraoku/hiraoku-software-garden
+          ref: v0.11.0
+          path: .garden/nursery-cli
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Send a ping
+        env:
+          HOOK_NAME: ${{ inputs.hook_test }}
+          GARDEN_HOOK_DOTS_TO: ${{ secrets.GARDEN_HOOK_DOTS_TO }}
+          GARDEN_HOOK_MAIL_FROM: ${{ secrets.GARDEN_HOOK_MAIL_FROM }}
+          GARDEN_HOOK_MAIL_SMTP: ${{ secrets.GARDEN_HOOK_MAIL_SMTP }}
+          GARDEN_HOOK_MUSE_TO: ${{ secrets.GARDEN_HOOK_MUSE_TO }}
+        run: |
+          python3 .garden/nursery-cli/garden.py --catalog garden.toml hook test "$HOOK_NAME"

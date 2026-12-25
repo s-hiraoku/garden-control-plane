@@ -46,6 +46,28 @@ PR の世話（`pr-care`、15 分ごと）と Issue の実装（`implement`、30
 
 新しいエージェントを足すときは、各ガーデンの `garden.toml` に `[agents.<名前>]` を書き、`worker.yml` の `env` に認証のシークレットを渡す行を足します。従量課金の API キーを登録すると、契約の枠ではなく API の料金がかかることがあります。
 
+### 出来事を Muse と dots に知らせる
+
+PR がマージできる状態になったとき（`pr_ready`）、人の判断が要るとき（`needs_human`）、運用ループが止まったとき（`loop_stale`）に、`finish` ジョブがメールを送ります。宛先は `garden.toml` の `[hooks.<名前>]` に、秘密の名前で書いています。知らせを受けて何をするかは、エージェントの側で決めます。
+
+次の四つを Settings → Secrets and variables → Actions に登録します。登録するまでは何も送らず、出来事があった実行の要約に注意が出るだけで、ワーカーの結果は変わりません。
+
+| Secret | 内容 |
+| --- | --- |
+| `GARDEN_HOOK_MUSE_TO` | Muse Mail のアドレス |
+| `GARDEN_HOOK_DOTS_TO` | Dotmail のアドレス |
+| `GARDEN_HOOK_MAIL_FROM` | 送信元のアドレス。この通知だけに使うメールアカウントを用意する |
+| `GARDEN_HOOK_MAIL_SMTP` | `smtps://<利用者名>:<パスワード>@<ホスト>:465`。利用者名とパスワードの記号は置き換えて書く（`@` は `%40`、`#` は `%23`、`/` は `%2F`、`?` は `%3F`、`:` は `%3A`、`%` は `%25`） |
+
+登録したら、テスト送信で確かめます。ワーカーは動かず、`ping` だけが届きます。`loop` に実在しない名前（ここでは `ping`）を入れるのは、実行中のワーカーの終了を待たないためです。
+
+```sh
+gh workflow run worker.yml --repo s-hiraoku/garden-control-plane -f hook_test=muse -f loop=ping
+gh workflow run worker.yml --repo s-hiraoku/garden-control-plane -f hook_test=dots -f loop=ping
+```
+
+`accepted` は、メールサーバーが受け付けたことだけを示します。エージェントが起きたかは、エージェントの側で確かめてください。
+
 ## 1. Commit Status 書き戻しの有効化
 
 リポジトリ変数 `GARDEN_POST_COMMIT_STATUS=true` を設定済みです。対象リポジトリへ Commit Status（`garden/hiraoku-hub/verify`）を書き戻すには、`Commit statuses: Read and write` + `Contents: Read` 権限を持つ Fine-grained PAT を `GARDEN_TARGET_TOKEN` シークレットへ登録してください：
