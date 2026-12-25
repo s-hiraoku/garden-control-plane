@@ -34,8 +34,8 @@ forbidden_paths = [
   "docs/diagrams/**",       # 図の生成物とその道具
 ]
 max_retries = 2
-max_duration_sec = 1200
-max_cost_usd = 2.0
+max_duration_sec = 1800
+max_cost_usd = 5.0
 require_checks = ["toolchain", "relay_e2e", "typecheck_and_test", "design_contract", "ui_smoke"]
 
 [checks.toolchain]
@@ -116,8 +116,8 @@ command = [
   "--append-system-prompt", "テストの前に node_modules がなければ `npm ci --no-audit --no-fund` を実行する。変更後は関係するテスト（例: `node --test test/local-mvp.test.js`）と `npm run typecheck`、`npm run lint` を前面で実行して結果を確かめる。`docs/` か `.claude/skills/verify-hab/features/` の文書を変えたら、最後に `npm run design:sync -- --note \"変えた内容\"`（新しい文書は `--add パス=\"要約\"`）を実行し、`verification/design/contract.json` は直接編集しない。要件が引用する文面の変更として断られたら、その文面を元に戻し、変えたい理由を報告に書く。依存を復元できない環境ではテストを省き、その旨を報告に書く。許可されていないコマンドを実行できなくても、実装が終わっていれば outcome は completed とし、実行できなかった確認を報告に書く（必須チェックは、このあとガーデンが実行する）。",
   "--max-turns", "40",
 ]
-timeout_sec = 600
-max_cost_usd = 1.5
+timeout_sec = 900
+max_cost_usd = 4.0  # 多くのファイルにまたがる Issue は 2 ドルほどかかる（#366）
 
 [workflow]
 # クラウドワーカー（worker.yml）には antigravity を入れられないため、Claude Code を既定にする。
