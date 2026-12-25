@@ -84,7 +84,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: '3.15'
 
       # hiraoku-agent-base は .node-version と packageManager に完全一致する版を求める。
       # 版を写して持つと対象の更新のたびにずれるため、対象の main から読む。
@@ -245,7 +245,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: '3.15'
 
       # Node runtimes for target checks: each Node check receives only the
       # GARDEN_NODE*_BIN it lists in env_allow (same setup as hub-watch.yml;
@@ -451,7 +451,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: '3.15'
 
       - name: Download lane results
         uses: actions/download-artifact@v7
@@ -498,7 +498,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: '3.15'
 
       - name: Send a ping
         env:
