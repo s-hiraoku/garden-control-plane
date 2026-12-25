@@ -72,4 +72,4 @@ scripts/mac_agy_worker.sh --dry-run
 scripts/mac_agy_worker.sh
 ```
 
-Mac のワーカーは、出した PR の CI とレビューの指摘にもその実行の中で対応します。待ち時間の上限を過ぎた後に付いた指摘は、クラウドワーカーも対応しません（クラウドは機械用アカウントの PR だけを扱います）。
+Mac のワーカーは PR を作ったところで終わります。CI の失敗やレビュー指摘への対応は、クラウドワーカーが引き継ぎ、`garden:pr-ready` が付くまで進めます（`garden.toml` の `care_pr_authors`）。引き継ぐのはワーカーが作った PR だけで、手で作った PR には触りません。

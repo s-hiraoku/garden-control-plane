@@ -55,7 +55,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: s-hiraoku/hiraoku-software-garden
-          ref: v0.9.2
+          ref: v0.9.3
           path: .garden/nursery-cli
           persist-credentials: false
 
@@ -199,7 +199,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: s-hiraoku/hiraoku-software-garden
-          ref: v0.9.2
+          ref: v0.9.3
           path: .garden/nursery-cli
           persist-credentials: false
 
@@ -388,7 +388,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: s-hiraoku/hiraoku-software-garden
-          ref: v0.9.2
+          ref: v0.9.3
           path: .garden/nursery-cli
           persist-credentials: false
 
