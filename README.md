@@ -25,6 +25,8 @@
 
 `worker.yml` は、着手する Issue を決める `plan`、ガーデンごとに並列で処理する `lane`、結果を記録する `finish` の三つのジョブで動きます。`lane` は、対象を扱う前に依存を取得します。`shift-log` は `gardens/shift-log/harness/prepare_worker.sh`（固定版の pnpm を含む）、`hiraoku-agent-base` と `kobitokey-studio` は `scripts/prepare_npm_worker.sh` を使います。PR の世話のチェックはネットワークのないサンドボックスで動くため、取得済みの依存から復元します。
 
+PR の世話（`pr-care`、15 分ごと）と Issue の実装（`implement`、30 分ごと）は、`garden.toml` の `[loops]` に分けて書いた別々の運用ループです。実装が動いている間も PR の世話は待ちません。主に動かすのは対象リポジトリからの起床通知で、定期起動は届かなかった分を拾う保険です。間隔を変えるときは `garden.toml` を直し、`garden loop register <名前> --scheduler github_actions --apply` で `worker.yml` に反映します。登録と直近の実行は `garden loop check` で確かめます。
+
 `kobitokey-studio` の `ui_smoke` は、対象が持つ Playwright の画面テストを必須チェックとして動かします。ブラウザは実行環境に入っている Chrome を使います。ブラウザがないときやポート 1420 が使用中のときは、不合格ではなく `INCONCLUSIVE` になります。
 
 クラウドワーカーの対象は、リポジトリ変数 `GARDEN_WORKER_REPOS`（空白区切りの repo ID）で絞れます。変数がなければ、カタログに登録した全リポジトリが対象です。

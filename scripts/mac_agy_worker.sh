@@ -12,6 +12,7 @@ NURSERY=.garden/nursery-cli
 REPO_URL=https://github.com/s-hiraoku/hiraoku-software-garden.git
 
 # [worker] を残すと、クラウドの実行者 ID・状態ストア・計画を共有してしまうため外す。
+# [loops] は状態ストアを前提にするクラウド側の設定なので、一緒に外す。
 REF="$(python3 - "$CATALOG" <<'PY'
 import re
 import sys
@@ -23,14 +24,15 @@ kept, skip = [], False
 for line in source.splitlines(keepends=True):
     header = re.match(r"\s*\[+\s*([A-Za-z0-9_-]+)", line)
     if header:
-        skip = header[1] == "worker"
+        skip = header[1] in ("worker", "loops")
     if not skip:
         kept.append(line)
 text = "".join(kept)
 catalog, local = tomllib.loads(source), tomllib.loads(text)
 catalog.pop("worker", None)
+catalog.pop("loops", None)
 if local != catalog:
-    sys.exit("garden.toml から [worker] だけを外せませんでした")
+    sys.exit("garden.toml から [worker] と [loops] だけを外せませんでした")
 Path(sys.argv[1]).write_text(text, encoding="utf-8")
 print(catalog["hub"]["nursery_ref"])
 PY
