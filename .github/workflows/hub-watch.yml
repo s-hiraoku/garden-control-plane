@@ -42,13 +42,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout control plane
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
           fetch-depth: 0
 
       - name: Checkout Nursery CLI
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
           repository: s-hiraoku/hiraoku-software-garden
@@ -71,7 +71,7 @@ jobs:
       # hiraoku-agent-base は .node-version と packageManager に完全一致する版を求める。
       # 版を写して持つと対象の更新のたびにずれるため、対象の main から読む。
       - name: Checkout hiraoku-agent-base toolchain pins
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: s-hiraoku/hiraoku-agent-base
           path: .garden/pins/hiraoku-agent-base

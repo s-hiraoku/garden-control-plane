@@ -68,13 +68,13 @@ jobs:
       needs_finish: ${{ steps.plan.outputs.needs_finish }}
     steps:
       - name: Checkout control plane
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
 
       - name: Checkout Nursery CLI
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: s-hiraoku/hiraoku-software-garden
           ref: v0.12.3
@@ -89,7 +89,7 @@ jobs:
       # hiraoku-agent-base は .node-version と packageManager に完全一致する版を求める。
       # 版を写して持つと対象の更新のたびにずれるため、対象の main から読む。
       - name: Checkout hiraoku-agent-base toolchain pins
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: s-hiraoku/hiraoku-agent-base
           path: .garden/pins/hiraoku-agent-base
@@ -229,13 +229,13 @@ jobs:
         lane: ${{ fromJSON(needs.plan.outputs.lanes) }}
     steps:
       - name: Checkout control plane
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
 
       - name: Checkout Nursery CLI
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: s-hiraoku/hiraoku-software-garden
           ref: v0.12.3
@@ -261,7 +261,7 @@ jobs:
       # hiraoku-agent-base は .node-version と packageManager に完全一致する版を求める。
       # 版を写して持つと対象の更新のたびにずれるため、対象の main から読む。
       - name: Checkout hiraoku-agent-base toolchain pins
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: s-hiraoku/hiraoku-agent-base
           path: .garden/pins/hiraoku-agent-base
@@ -435,13 +435,13 @@ jobs:
       contents: write
     steps:
       - name: Checkout control plane
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
 
       - name: Checkout Nursery CLI
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: s-hiraoku/hiraoku-software-garden
           ref: v0.12.3
@@ -482,13 +482,13 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Checkout control plane
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
 
       - name: Checkout Nursery CLI
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: s-hiraoku/hiraoku-software-garden
           ref: v0.12.3
