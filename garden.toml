@@ -1,7 +1,7 @@
 # Software Garden Control Plane catalog
 [hub]
 id = "hiraoku-hub"
-nursery_ref = "v0.12.2"
+nursery_ref = "v0.12.3"
 
 # クラウドワーカー（MVP-11）。worker.yml が承認ブランチ上のこの設定を読む。
 [worker]

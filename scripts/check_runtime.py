@@ -9,8 +9,8 @@ from tempfile import TemporaryDirectory
 import tomllib
 
 from garden import __version__
-from garden.checks import run_check
-from garden.definition import load_definition
+from garden.core.checks import run_check
+from garden.core.definition import load_definition
 
 NODE_BIN = re.compile(r"\bGARDEN_NODE(\d+)_BIN\b")
 PROBE = """
