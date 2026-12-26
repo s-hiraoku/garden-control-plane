@@ -18,7 +18,7 @@ approval_branch = "main"
 
 [delegation]
 mode = "propose_pr"
-allowed_paths = ["Package.swift", ".gitignore", "src/**", "tests/**", "docs/**"]
+allowed_paths = ["Package.swift", ".gitignore", "README.md", "LICENSE", "scripts/**", "src/**", "tests/**", "docs/**"]
 forbidden_paths = [".garden/**", ".github/workflows/**", "docs/specs/**"]
 max_retries = 2
 max_duration_sec = 3600
