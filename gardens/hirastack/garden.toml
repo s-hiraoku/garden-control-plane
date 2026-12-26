@@ -21,8 +21,8 @@ mode = "propose_pr"
 allowed_paths = ["hirastack/**", "tests/**"]
 forbidden_paths = [".garden/**", ".github/workflows/**", "projects/**", "third_party/**"]
 max_retries = 2
-max_duration_sec = 1200
-max_cost_usd = 2.0
+max_duration_sec = 5400
+max_cost_usd = 5.0
 require_checks = ["zero_pollution", "contract_audit", "self_proof"]
 
 [checks.zero_pollution]
@@ -71,10 +71,10 @@ command = [
   "--permission-mode", "acceptEdits",
   "--allowedTools", "Read,Edit,Write,Glob,Grep,Bash(python3 -m unittest:*),Bash(python3 -m hirastack:*),Bash(git diff:*),Bash(git status:*)",
   "--append-system-prompt", "変更後は `python3 -m unittest discover -s tests` を前面で実行して結果を確かめる（1 分ほどかかる）。許可されていないコマンドを実行できなくても、実装が終わっていれば outcome は completed とし、実行できなかった確認を報告に書く（必須チェックは、このあとガーデンが実行する）。",
-  "--max-turns", "40",
+  "--max-turns", "240",
 ]
-timeout_sec = 600
-max_cost_usd = 1.5
+timeout_sec = 3600
+max_cost_usd = 4.0
 
 [workflow]
 # クラウドワーカー（worker.yml）には antigravity を入れられないため、Claude Code を既定にする。

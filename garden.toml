@@ -7,7 +7,8 @@ nursery_ref = "v0.12.3"
 [worker]
 runner_id = "cloud-ci"
 default_agent = "claude"          # クラウドで動かすエージェント。全ガーデンに効く（各ガーデンの [agents.*] に定義がある名前）
-max_runtime_sec = 3000          # レーンの準備の時間を見込み、worker.yml の timeout-minutes（60 分）より短くする
+max_runtime_sec = 9000          # 各ガーデンの max_duration_sec（5400 秒）より長く、レーンの timeout-minutes（180 分）より短くする
+claim_ttl_sec = 11700           # 着手ロックの期限。レーンが 180 分の上限まで動いても切れない長さ
 max_issues_per_run = 25         # 全レーンの合計
 max_prs_per_run = 5
 daily_cost_usd = 50.0           # 使用量の目安。契約の枠で動かすときも、この額に達すると新しく動かさない
@@ -45,6 +46,7 @@ runs_on = "github_actions"
 [loops.implement]
 run = "implement"
 every = "30m"
+stale_after = "4h"              # 1 回の実行が 3 時間近く続いても、止まったと知らせない
 schedulers = ["github_actions"]
 runs_on = "github_actions"
 repos = ["hiraoku-agent-base", "hirastack", "kobitokey-studio", "shift-log", "hiraoku-software-garden"]
