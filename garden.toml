@@ -12,7 +12,7 @@ claim_ttl_sec = 11700           # 着手ロックの期限。レーンが 180 �
 max_issues_per_run = 25         # 全レーンの合計
 max_prs_per_run = 5
 daily_cost_usd = 100.0          # API 換算の額。契約の週の枠の 4 割ほどに収め、普段の利用分を残す。動作中の実行は 1 回 20 ドルとして先に差し引く
-daily_max_runs = 50             # 全リポジトリの実装、PR の世話、見積もりの合計。時間切れの実行は 0 ドルと記録されるので、回数でも抑える
+daily_max_runs = 100            # 契約の枠で動かすための上限。全リポジトリの実装、PR の世話、見積もりの合計
 trusted_reviewers = []
 care_pr_authors = ["s-hiraoku"]   # Mac のワーカーが作った PR も、クラウドが Merge Ready まで世話する
 
@@ -26,7 +26,7 @@ branch = "garden-state"
 [worker.schedule]
 mode = "on"
 analysis = "agent"              # 着手前に、各 Issue が変えるファイルを見積もる（1 回の実行と数える）
-max_parallel = 5                # 同時に動かすレーンの数（全ガーデンの合計）。daily_cost_usd ÷ 1 回の上限 20 ドル
+max_parallel = 25               # 同時に動かすレーンの数（全ガーデンの合計）
 max_parallel_per_garden = 3     # 見積もったファイルが重ならない Issue だけを同時に進める
 # 文書ごとの控えを並べた自動更新のファイル。別の文書を直した PR どうしは、そのままマージできる。
 overlap_ignore = ["verification/design/contract.json"]
