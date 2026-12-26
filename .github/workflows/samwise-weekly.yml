@@ -1,0 +1,90 @@
+name: Samwise Weekly Gardening Offer
+
+on:
+  schedule:
+    # Weekly Monday 09:00 JST (00:00 UTC) matching samwise.toml
+    - cron: '0 0 * * 1'
+  workflow_dispatch:
+    inputs:
+      repo:
+        description: 'Optional target repository filter (empty = all targets in samwise.toml)'
+        required: false
+        default: ''
+      dry_run:
+        description: 'Write report to job summary only without opening an offer Issue'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: samwise-weekly
+  cancel-in-progress: false
+
+jobs:
+  samwise-offer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout control plane
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Checkout hirastack skills (pinned)
+        uses: actions/checkout@v7
+        with:
+          repository: s-hiraoku/hirastack
+          ref: 0062087c7801db583c44d5211b61c704a4f4df3c
+          path: .garden/hirastack
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install Claude Code CLI
+        if: ${{ vars.GARDEN_AGENT_NPM_PACKAGES != '' && secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+        env:
+          AGENT_NPM_PACKAGES: ${{ vars.GARDEN_AGENT_NPM_PACKAGES }}
+        run: |
+          read -r -a PKGS <<< "$AGENT_NPM_PACKAGES"
+          ALLOW="$(IFS=,; echo "${PKGS[*]}")"
+          npm install --global --no-fund --no-audit --allow-scripts="$ALLOW" -- "${PKGS[@]}"
+
+      - name: Run read-only Samwise scan
+        env:
+          GH_TOKEN: ${{ secrets.GARDEN_TARGET_TOKEN || github.token }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          FILTER_REPO: ${{ inputs.repo }}
+        run: |
+          ARGS=(scripts/run_samwise_scan.py --config samwise.toml --hirastack-dir .garden/hirastack --output /tmp/samwise-offer.md)
+          if [ -n "$FILTER_REPO" ]; then
+            ARGS+=(--repo "$FILTER_REPO")
+          fi
+          if [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ] || ! command -v claude >/dev/null 2>&1; then
+            ARGS+=(--no-agent)
+          fi
+          python3 "${ARGS[@]}"
+          cat /tmp/samwise-offer.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open weekly gardening offer Issue
+        if: ${{ inputs.dry_run != true }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_REPO: ${{ github.repository }}
+        run: |
+          TODAY="$(date -u +%Y-%m-%d)"
+          gh issue create \
+            --repo "$ISSUE_REPO" \
+            --title "[samwise] Weekly gardening offer ($TODAY)" \
+            --body-file /tmp/samwise-offer.md
