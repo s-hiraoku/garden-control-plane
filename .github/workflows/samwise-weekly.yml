@@ -53,7 +53,7 @@ jobs:
           node-version: '24'
 
       - name: Install Claude Code CLI
-        if: ${{ vars.GARDEN_AGENT_NPM_PACKAGES != '' && secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+        if: ${{ vars.GARDEN_AGENT_NPM_PACKAGES != '' }}
         env:
           AGENT_NPM_PACKAGES: ${{ vars.GARDEN_AGENT_NPM_PACKAGES }}
         run: |

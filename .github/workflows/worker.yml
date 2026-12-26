@@ -127,6 +127,7 @@ jobs:
 
       # Common harness skills: set repository variable GARDEN_PSTACK_ADAPTER
       # (e.g. 'gemini claude', space-separated) to install all pinned common harness skills for each agent.
+      # Harnesses share some skill names (tdd, teach); --force lets the last one, pstack, win.
       - name: Sync pinned common harness skills
         if: ${{ vars.GARDEN_PSTACK_ADAPTER != '' }}
         env:
@@ -134,7 +135,7 @@ jobs:
         run: |
           read -r -a ADAPTERS <<< "$PSTACK_ADAPTER"
           for ad in "${ADAPTERS[@]}"; do
-            python3 .garden/nursery-cli/garden.py harness sync --all --adapter "$ad" --apply
+            python3 .garden/nursery-cli/garden.py harness sync --all --adapter "$ad" --apply --force
           done
 
       - name: Preflight cloud worker diagnostics
@@ -315,6 +316,7 @@ jobs:
 
       # Common harness skills: set repository variable GARDEN_PSTACK_ADAPTER
       # (e.g. 'gemini claude', space-separated) to install all pinned common harness skills for each agent.
+      # Harnesses share some skill names (tdd, teach); --force lets the last one, pstack, win.
       - name: Sync pinned common harness skills
         if: ${{ vars.GARDEN_PSTACK_ADAPTER != '' }}
         env:
@@ -322,7 +324,7 @@ jobs:
         run: |
           read -r -a ADAPTERS <<< "$PSTACK_ADAPTER"
           for ad in "${ADAPTERS[@]}"; do
-            python3 .garden/nursery-cli/garden.py harness sync --all --adapter "$ad" --apply
+            python3 .garden/nursery-cli/garden.py harness sync --all --adapter "$ad" --apply --force
           done
 
       - name: Preflight cloud worker diagnostics
