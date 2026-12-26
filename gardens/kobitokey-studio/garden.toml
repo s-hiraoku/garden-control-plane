@@ -21,8 +21,8 @@ mode = "propose_pr"
 allowed_paths = ["src/**"]
 forbidden_paths = [".garden/**", "docs/specs/**", ".github/workflows/**", "scripts/**", "src-tauri/**"]
 max_retries = 2
-max_duration_sec = 1200
-max_cost_usd = 2.0
+max_duration_sec = 5400
+max_cost_usd = 5.0
 require_checks = ["toolchain", "frontend_verify", "ui_smoke"]
 
 [checks.toolchain]
@@ -82,10 +82,10 @@ command = [
   "--permission-mode", "acceptEdits",
   "--allowedTools", "Read,Edit,Write,Glob,Grep,Bash(npm ci:*),Bash(npm run lint:*),Bash(npm test:*),Bash(npm run build:*),Bash(npm run check:version:*),Bash(git diff:*),Bash(git status:*)",
   "--append-system-prompt", "テストの前に node_modules がなければ `npm ci --no-audit --no-fund` を実行する。変更後は `npm run check:version`、`npm run lint`、`npm test`、`npm run build` を前面で実行して結果を確かめる。依存を復元できない環境ではテストを省き、その旨を報告に書く。許可されていないコマンドを実行できなくても、実装が終わっていれば outcome は completed とし、実行できなかった確認を報告に書く（必須チェックは、このあとガーデンが実行する）。",
-  "--max-turns", "40",
+  "--max-turns", "240",
 ]
-timeout_sec = 600
-max_cost_usd = 1.5
+timeout_sec = 3600
+max_cost_usd = 4.0
 
 [workflow]
 # クラウドワーカー（worker.yml）には antigravity を入れられないため、Claude Code を既定にする。

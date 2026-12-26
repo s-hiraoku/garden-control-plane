@@ -21,9 +21,9 @@ mode = "propose_pr"
 allowed_paths = ["src/**", "tests/**", "docs/**", "templates/**"]
 forbidden_paths = [".garden/**", "docs/specs/**", ".github/workflows/**", ".agents/skills/formal-verify-garden-engine/**"]
 max_retries = 2
-# エージェント 1 回（最大 1200 秒）と必須チェックが収まる長さ。[worker].max_runtime_sec（3000 秒）より短くする
-max_duration_sec = 2400
-max_cost_usd = 2.0
+# エージェント 1 回（最大 3600 秒）と必須チェックが収まる長さ。[worker].max_runtime_sec（9000 秒）より短くする
+max_duration_sec = 5400
+max_cost_usd = 5.0
 require_checks = ["formal_verify", "template_gate", "unit_tests"]
 
 [checks.formal_verify]
@@ -70,18 +70,18 @@ adapter = "claude"
 # 既定エージェントとして実装タスクを担うための設定（Issue #65）。
 # - acceptEdits だけでは -p 実行でテストを回せないため、テスト実行と読み取り専用の git だけを許可する
 # - Issue の完了条件によく出る確認コマンドも許可する（Issue #98 は許可がなく agent_blocked で止まった）
-# - 調査・実装・テストで 12 ターンでは足りないため 40 に増やす
-# - 複数ファイルにまたがる実装は 600 秒では終わらないため 1200 秒にする（ナーサリーの Issue #180 と PR #178 が 600 秒で打ち切られた）
+# - 調査・実装・テストで 12 ターンでは足りないため 240 に増やす（60 分より先に止まらない回数）
+# - 複数ファイルにまたがる実装は 600 秒では終わらないため 3600 秒にする（ナーサリーの Issue #180 と PR #178 が 600 秒で打ち切られた）
 command = [
   "claude", "-p", "--output-format", "json",
   "--model", "sonnet",
   "--permission-mode", "acceptEdits",
   "--allowedTools", "Read,Edit,Write,Glob,Grep,Bash(python3 -m unittest:*),Bash(PYTHONPATH=src python3 -m unittest:*),Bash(HOME=/tmp/emptyhome PYTHONPATH=src python3 -m unittest:*),Bash(python3 test_garden.py:*),Bash(python3 scripts/check_repo_invariants.py:*),Bash(git diff:*),Bash(git status:*)",
   "--append-system-prompt", "変更後は `python3 scripts/check_repo_invariants.py` と、関係するテスト（例: `HOME=/tmp/emptyhome PYTHONPATH=src python3 -m unittest discover -s tests -t .`）を前面で実行して結果を確かめる。許可されていないコマンドを実行できなくても、実装が終わっていれば outcome は completed とし、実行できなかった確認を報告に書く（必須チェックは、このあとガーデンが実行する）。",
-  "--max-turns", "40",
+  "--max-turns", "240",
 ]
-timeout_sec = 1200
-max_cost_usd = 1.5
+timeout_sec = 3600
+max_cost_usd = 4.0
 
 [workflow]
 # antigravity は Issue #65 で、テストをバックグラウンドで起動したあと

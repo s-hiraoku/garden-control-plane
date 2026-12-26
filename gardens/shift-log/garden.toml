@@ -21,8 +21,8 @@ mode = "propose_pr"
 allowed_paths = ["apps/**", "packages/**", "services/**"]
 forbidden_paths = [".garden/**", "docs/specs/**", ".github/workflows/**", "scripts/**"]
 max_retries = 2
-max_duration_sec = 1200
-max_cost_usd = 2.0
+max_duration_sec = 5400
+max_cost_usd = 5.0
 require_checks = ["toolchain", "workspace_verify", "ui_smoke"]
 
 [checks.toolchain]
@@ -87,10 +87,10 @@ command = [
   "--permission-mode", "acceptEdits",
   "--allowedTools", "Read,Edit,Write,Glob,Grep,Bash(pnpm install:*),Bash(pnpm --filter:*),Bash(pnpm -r run:*),Bash(pnpm test:*),Bash(pnpm typecheck:*),Bash(node --test:*),Bash(git diff:*),Bash(git status:*)",
   "--append-system-prompt", "テストの前に node_modules がなければ `pnpm install --frozen-lockfile` と `pnpm --filter @shift-log/schema build` を順に実行する。変更後は関係するパッケージのテスト（例: `pnpm --filter @shift-log/api test`）と `pnpm typecheck` を前面で実行して結果を確かめる。依存を復元できない環境ではテストを省き、その旨を報告に書く。許可されていないコマンドを実行できなくても、実装が終わっていれば outcome は completed とし、実行できなかった確認を報告に書く（必須チェックは、このあとガーデンが実行する）。",
-  "--max-turns", "40",
+  "--max-turns", "240",
 ]
-timeout_sec = 600
-max_cost_usd = 1.5
+timeout_sec = 3600
+max_cost_usd = 4.0
 
 [workflow]
 # クラウドワーカー（worker.yml）には antigravity を入れられないため、Claude Code を既定にする。
