@@ -22,7 +22,7 @@ allowed_paths = ["src/**"]
 forbidden_paths = [".garden/**", "docs/specs/**", ".github/workflows/**", "scripts/**", "src-tauri/**"]
 max_retries = 2
 max_duration_sec = 5400
-max_cost_usd = 5.0
+max_cost_usd = 25.0
 require_checks = ["toolchain", "frontend_verify", "ui_smoke"]
 
 [checks.toolchain]
@@ -85,7 +85,7 @@ command = [
   "--max-turns", "240",
 ]
 timeout_sec = 3600
-max_cost_usd = 4.0
+max_cost_usd = 20.0  # 60 分の作業が途中で切れない額（実績は 1 分 0.1〜0.3 ドルほど）
 
 [workflow]
 # クラウドワーカー（worker.yml）には antigravity を入れられないため、Claude Code を既定にする。
