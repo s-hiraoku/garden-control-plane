@@ -3,6 +3,7 @@
 .garden/clones/
 .garden/nursery-cli/
 .garden/pins/
+.garden/mac-state/
 gardens/*/runs/
 __pycache__/
 garden.mac.toml

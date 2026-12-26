@@ -5,6 +5,8 @@
 # 書いてあるガーデンはクラウドワーカーが実装するので、同じ garden:ready の Issue を取り合わない。
 # エージェントは各ガーデンの [workflow].default_agent で決まる。PR を作ったら終わり、
 # CI とレビューへの対応はクラウドが引き継ぐ（garden.toml の care_pr_authors）。
+# 順番は、クラウドと同じ実行計画（garden.toml の [worker.schedule]）で決める。前提の Issue が
+# 終わるまで、また同じファイルを変える PR がマージされるまで、次の Issue を待たせる。
 # 引数はそのまま `garden worker` に渡る（例: --dry-run）。
 set -eu
 cd "$(dirname "$0")/.."
@@ -13,9 +15,11 @@ CATALOG=garden.mac.toml
 NURSERY=.garden/nursery-cli
 REPO_URL=https://github.com/s-hiraoku/hiraoku-software-garden.git
 
-# [worker] を残すと、クラウドの実行者 ID・状態ストア・計画を共有してしまうため外す。
+# [worker] を残すと、クラウドの実行者 ID と状態ストアを共有してしまうため外す。
 # [loops] は状態ストアを前提にするクラウド側の設定なので、一緒に外す。
+# そのうえで [worker.schedule] だけを戻し、計画の保存先をこの Mac の中にする。
 PLAN="$(python3 - "$CATALOG" <<'PY'
+import json
 import re
 import sys
 import tomllib
@@ -31,10 +35,20 @@ for line in source.splitlines(keepends=True):
         kept.append(line)
 text = "".join(kept)
 catalog, local = tomllib.loads(source), tomllib.loads(text)
-catalog.pop("worker", None)
+cloud_worker = catalog.pop("worker", {})
 loops = catalog.pop("loops", {})
 if local != catalog:
     sys.exit("garden.toml から [worker] と [loops] だけを外せませんでした")
+schedule = cloud_worker.get("schedule", {})
+if schedule.get("mode", "off") != "off":
+    # JSON の文字列、数、真偽値、文字列の配列は、そのまま TOML の値になる。
+    values = [f"{key} = {json.dumps(value, ensure_ascii=False)}" for key, value in schedule.items()]
+    text += "\n".join(
+        ["", "[worker.state]", 'backend = "directory"', 'path = ".garden/mac-state"']
+        + ["", "[worker.schedule]", *values, ""]
+    )
+    if tomllib.loads(text).get("worker", {}).get("schedule") != schedule:
+        sys.exit("[worker.schedule] を Mac 用のカタログへ写せませんでした")
 Path(sys.argv[1]).write_text(text, encoding="utf-8")
 cloud = loops.get("implement", {}).get("repos")
 if cloud is None:

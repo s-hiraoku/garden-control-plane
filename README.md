@@ -115,4 +115,11 @@ scripts/mac_worker.sh --dry-run
 scripts/mac_worker.sh
 ```
 
+`garden:ready` は、まとめて付けてかまいません。順番はクラウドと同じ実行計画（`garden.toml` の `[worker.schedule]`）が決めます。各ガーデンのエージェントが、Issue ごとに前提の Issue と変えるファイルを見積もり、次のものを待たせます。
+
+- 前提の Issue（GitHub の「Blocked by」と、エージェントが本文から読み取ったもの）が完了していない Issue
+- まだマージされていないワーカーの PR と、同じファイルを変える Issue
+
+待っている Issue は、PR がマージされると次の起動で選び直されます。計画と見積もりは、Mac の `.garden/mac-state/` に残ります。
+
 Mac のワーカーは PR を作ったところで終わります。CI の失敗やレビュー指摘への対応は、クラウドワーカーが引き継ぎ、`garden:pr-ready` が付くまで進めます（`garden.toml` の `care_pr_authors`）。引き継ぐのはワーカーが作った PR だけで、手で作った PR には触りません。
