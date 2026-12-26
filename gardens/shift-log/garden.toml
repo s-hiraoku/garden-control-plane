@@ -21,15 +21,13 @@ mode = "propose_pr"
 allowed_paths = ["apps/**", "packages/**", "services/**"]
 forbidden_paths = [".garden/**", "docs/specs/**", ".github/workflows/**", "scripts/**"]
 max_retries = 2
-max_duration_sec = 5400
-max_cost_usd = 20.0
+max_duration_sec = 3600
 require_checks = ["toolchain", "workspace_verify", "ui_smoke"]
 
 [checks.toolchain]
 kind = "check"
 env_allow = ["GARDEN_NODE26_BIN"]
 command = ["sh", "-c", "\"$GARDEN_DIR/harness/run_shiftlog_check.sh\" toolchain"]
-timeout_sec = 300
 covers = ["AC-001"]
 required_evidence = ["toolchain-diagnostic.json"]
 inconclusive_exit_codes = [75]
@@ -39,7 +37,6 @@ status = "active"
 kind = "check"
 env_allow = ["GARDEN_NODE26_BIN"]
 command = ["sh", "-c", "\"$GARDEN_DIR/harness/run_shiftlog_check.sh\" workspace-verify"]
-timeout_sec = 300
 covers = ["AC-002", "INV-001"]
 verifies = ["types", "tests"]
 required_evidence = ["workspace-verify-result.json"]
@@ -51,7 +48,6 @@ status = "active"
 kind = "check"
 env_allow = ["GARDEN_NODE26_BIN"]
 command = ["sh", "-c", "\"$GARDEN_DIR/harness/run_shiftlog_check.sh\" ui-smoke"]
-timeout_sec = 300
 covers = ["AC-003"]
 verifies = ["ui"]
 required_evidence = ["ui-smoke-result.json"]
@@ -65,15 +61,10 @@ has_ui = true
 [agents.antigravity]
 adapter = "antigravity"
 command = ["agy", "--sandbox", "--dangerously-skip-permissions", "--new-project", "--output-format", "text", "-p", "{prompt}"]
-timeout_sec = 600
-# agy は費用を返さない。契約の枠で動かすため、費用不明を許す
-allow_unknown_cost = true
 
 [agents.codex]
 adapter = "codex"
 command = ["codex", "exec", "--ignore-user-config", "--sandbox", "workspace-write", "--ephemeral", "--color", "never", "-"]
-timeout_sec = 180
-max_cost_usd = 1.5
 
 [agents.claude]
 adapter = "claude"
@@ -87,10 +78,7 @@ command = [
   "--permission-mode", "acceptEdits",
   "--allowedTools", "Read,Edit,Write,Glob,Grep,Bash(pnpm install:*),Bash(pnpm --filter:*),Bash(pnpm -r run:*),Bash(pnpm test:*),Bash(pnpm typecheck:*),Bash(node --test:*),Bash(git diff:*),Bash(git status:*)",
   "--append-system-prompt", "テストの前に node_modules がなければ `pnpm install --frozen-lockfile` と `pnpm --filter @shift-log/schema build` を順に実行する。変更後は関係するパッケージのテスト（例: `pnpm --filter @shift-log/api test`）と `pnpm typecheck` を前面で実行して結果を確かめる。依存を復元できない環境ではテストを省き、その旨を報告に書く。許可されていないコマンドを実行できなくても、実装が終わっていれば outcome は completed とし、実行できなかった確認を報告に書く（必須チェックは、このあとガーデンが実行する）。",
-  "--max-turns", "240",
 ]
-timeout_sec = 3600
-max_cost_usd = 20.0  # 60 分の作業が途中で切れない額（実績は 1 分 0.1〜0.3 ドルほど）
 
 [workflow]
 # クラウドワーカー（worker.yml）には antigravity を入れられないため、Claude Code を既定にする。
