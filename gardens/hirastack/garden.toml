@@ -21,28 +21,24 @@ mode = "propose_pr"
 allowed_paths = ["hirastack/**", "tests/**"]
 forbidden_paths = [".garden/**", ".github/workflows/**", "projects/**", "third_party/**"]
 max_retries = 2
-max_duration_sec = 5400
-max_cost_usd = 20.0
+max_duration_sec = 3600
 require_checks = ["zero_pollution", "contract_audit", "self_proof"]
 
 [checks.zero_pollution]
 kind = "check"
 command = ["sh", "-c", "\"$GARDEN_DIR/harness/run_hirastack_check.sh\" zero-pollution"]
-timeout_sec = 60
 covers = ["INV-001"]
 status = "active"
 
 [checks.contract_audit]
 kind = "check"
 command = ["sh", "-c", "\"$GARDEN_DIR/harness/run_hirastack_check.sh\" audit"]
-timeout_sec = 180
 covers = ["AC-001"]
 status = "active"
 
 [checks.self_proof]
 kind = "check"
 command = ["sh", "-c", "\"$GARDEN_DIR/harness/run_hirastack_check.sh\" self-proof"]
-timeout_sec = 300
 covers = ["AC-002"]
 verifies = ["tests"]
 required_evidence = ["hirastack-proof/report.json"]
@@ -51,15 +47,10 @@ status = "active"
 [agents.antigravity]
 adapter = "antigravity"
 command = ["agy", "--sandbox", "--dangerously-skip-permissions", "--new-project", "--output-format", "text", "-p", "{prompt}"]
-timeout_sec = 600
-# agy は費用を返さない。契約の枠で動かすため、費用不明を許す
-allow_unknown_cost = true
 
 [agents.codex]
 adapter = "codex"
 command = ["codex", "exec", "--ignore-user-config", "--sandbox", "workspace-write", "--ephemeral", "--color", "never", "-"]
-timeout_sec = 180
-max_cost_usd = 1.5
 
 [agents.claude]
 adapter = "claude"
@@ -71,10 +62,7 @@ command = [
   "--permission-mode", "acceptEdits",
   "--allowedTools", "Read,Edit,Write,Glob,Grep,Bash(python3 -m unittest:*),Bash(python3 -m hirastack:*),Bash(git diff:*),Bash(git status:*)",
   "--append-system-prompt", "変更後は `python3 -m unittest discover -s tests` を前面で実行して結果を確かめる（1 分ほどかかる）。許可されていないコマンドを実行できなくても、実装が終わっていれば outcome は completed とし、実行できなかった確認を報告に書く（必須チェックは、このあとガーデンが実行する）。",
-  "--max-turns", "240",
 ]
-timeout_sec = 3600
-max_cost_usd = 20.0  # 60 分の作業が途中で切れない額（実績は 1 分 0.1〜0.3 ドルほど）
 
 [workflow]
 # クラウドワーカー（worker.yml）には antigravity を入れられないため、Claude Code を既定にする。

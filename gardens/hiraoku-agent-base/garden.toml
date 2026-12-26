@@ -34,15 +34,13 @@ forbidden_paths = [
   "docs/diagrams/**",       # 図の生成物とその道具
 ]
 max_retries = 2
-max_duration_sec = 5400
-max_cost_usd = 20.0
+max_duration_sec = 3600
 require_checks = ["toolchain", "relay_e2e", "typecheck_and_test", "design_contract", "ui_smoke"]
 
 [checks.toolchain]
 kind = "check"
 env_allow = ["GARDEN_NODE26_BIN"]
 command = ["sh", "-c", "\"$GARDEN_DIR/harness/run_hab_check.sh\" toolchain"]
-timeout_sec = 300
 covers = ["AC-001"]
 status = "active"
 
@@ -50,7 +48,6 @@ status = "active"
 kind = "check"
 env_allow = ["GARDEN_NODE26_BIN"]
 command = ["sh", "-c", "\"$GARDEN_DIR/harness/run_hab_check.sh\" relay-e2e"]
-timeout_sec = 180
 covers = ["AC-002", "INV-001"]
 verifies = ["tests"]
 required_evidence = ["hab-mvp-result.json"]
@@ -61,7 +58,6 @@ status = "active"
 kind = "check"
 env_allow = ["GARDEN_NODE26_BIN"]
 command = ["sh", "-c", "\"$GARDEN_DIR/harness/run_hab_check.sh\" typecheck-and-test"]
-timeout_sec = 300
 covers = ["AC-003"]
 verifies = ["types", "tests"]
 status = "active"
@@ -70,7 +66,6 @@ status = "active"
 kind = "check"
 env_allow = ["GARDEN_NODE26_BIN"]
 command = ["sh", "-c", "\"$GARDEN_DIR/harness/run_hab_check.sh\" design-contract"]
-timeout_sec = 180
 covers = ["AC-004"]
 status = "active"
 
@@ -79,7 +74,6 @@ status = "active"
 kind = "check"
 env_allow = ["GARDEN_NODE26_BIN"]
 command = ["sh", "-c", "\"$GARDEN_DIR/harness/run_hab_check.sh\" ui-smoke"]
-timeout_sec = 300
 covers = ["AC-005"]
 verifies = ["ui"]
 required_evidence = ["ui-smoke-result.json"]
@@ -93,15 +87,10 @@ has_ui = true
 [agents.antigravity]
 adapter = "antigravity"
 command = ["agy", "--sandbox", "--dangerously-skip-permissions", "--new-project", "--output-format", "text", "-p", "{prompt}"]
-timeout_sec = 600
-# agy は費用を返さない。契約の枠で動かすため、費用不明を許す
-allow_unknown_cost = true
 
 [agents.codex]
 adapter = "codex"
 command = ["codex", "exec", "--ignore-user-config", "--sandbox", "workspace-write", "--ephemeral", "--color", "never", "-"]
-timeout_sec = 180
-max_cost_usd = 1.5
 
 [agents.claude]
 adapter = "claude"
@@ -114,10 +103,7 @@ command = [
   "--permission-mode", "acceptEdits",
   "--allowedTools", "Read,Edit,Write,Glob,Grep,Bash(npm ci:*),Bash(npm run typecheck:*),Bash(npm run lint:*),Bash(npm run test:*),Bash(npm run design:sync:*),Bash(node --test:*),Bash(git diff:*),Bash(git status:*)",
   "--append-system-prompt", "テストの前に node_modules がなければ `npm ci --no-audit --no-fund` を実行する。変更後は関係するテスト（例: `node --test test/local-mvp.test.js`）と `npm run typecheck`、`npm run lint` を前面で実行して結果を確かめる。`docs/` か `.claude/skills/verify-hab/features/` の文書を変えたら、最後に `npm run design:sync -- --note \"変えた内容\"`（新しい文書は `--add パス=\"要約\"`）を実行し、`verification/design/contract.json` は直接編集しない。要件が引用する文面の変更として断られたら、その文面を元に戻し、変えたい理由を報告に書く。依存を復元できない環境ではテストを省き、その旨を報告に書く。許可されていないコマンドを実行できなくても、実装が終わっていれば outcome は completed とし、実行できなかった確認を報告に書く（必須チェックは、このあとガーデンが実行する）。",
-  "--max-turns", "240",
 ]
-timeout_sec = 3600
-max_cost_usd = 20.0  # 60 分の作業が途中で切れない額（実績は 1 分 0.1〜0.3 ドルほど）
 
 [workflow]
 # クラウドワーカー（worker.yml）には antigravity を入れられないため、Claude Code を既定にする。

@@ -59,7 +59,7 @@ jobs:
   plan:
     if: ${{ !inputs.hook_test }}
     runs-on: ubuntu-latest
-    timeout-minutes: 90  # エージェントの上限（60 分）より長くする
+    timeout-minutes: 90
     outputs:
       lanes: ${{ steps.plan.outputs.lanes }}
       has_lanes: ${{ steps.plan.outputs.has_lanes }}
@@ -77,7 +77,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: s-hiraoku/hiraoku-software-garden
-          ref: v0.12.3
+          ref: v0.13.0
           path: .garden/nursery-cli
           persist-credentials: false
 
@@ -142,10 +142,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GARDEN_TARGET_TOKEN }}
           GARDEN_STATE_TOKEN: ${{ secrets.GARDEN_STATE_TOKEN }}
           GARDEN_RUNNER_ID: cloud-ci
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           # Targets for this run: the dispatch input, else repository variable
           # GARDEN_WORKER_REPOS (space-separated IDs), else every registered target.
           WORKER_REPOS: ${{ inputs.repo || vars.GARDEN_WORKER_REPOS }}
@@ -168,10 +165,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GARDEN_TARGET_TOKEN }}
           GARDEN_STATE_TOKEN: ${{ secrets.GARDEN_STATE_TOKEN }}
           GARDEN_RUNNER_ID: cloud-ci
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           # Read-only fetch of this Control Plane's approval branch during PR care
           # (the machine identity is not a Control Plane collaborator).
           GARDEN_CONTROL_PLANE_TOKEN: ${{ github.token }}
@@ -221,7 +215,7 @@ jobs:
     if: ${{ !cancelled() && needs.plan.outputs.has_lanes == 'true' }}
     name: lane (${{ matrix.lane.id }})
     runs-on: ubuntu-latest
-    timeout-minutes: 180  # [worker].max_runtime_sec（150 分）より長くする
+    timeout-minutes: 180
     strategy:
       fail-fast: false
       max-parallel: ${{ fromJSON(needs.plan.outputs.max_parallel) }}
@@ -238,7 +232,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: s-hiraoku/hiraoku-software-garden
-          ref: v0.12.3
+          ref: v0.13.0
           path: .garden/nursery-cli
           persist-credentials: false
 
@@ -336,10 +330,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GARDEN_TARGET_TOKEN }}
           GARDEN_STATE_TOKEN: ${{ secrets.GARDEN_STATE_TOKEN }}
           GARDEN_RUNNER_ID: cloud-ci
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           # Targets for this run: the dispatch input, else repository variable
           # GARDEN_WORKER_REPOS (space-separated IDs), else every registered target.
           WORKER_REPOS: ${{ matrix.lane.repo || inputs.repo || vars.GARDEN_WORKER_REPOS }}
@@ -361,10 +352,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GARDEN_TARGET_TOKEN }}
           GARDEN_STATE_TOKEN: ${{ secrets.GARDEN_STATE_TOKEN }}
           GARDEN_RUNNER_ID: cloud-ci
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           # Read-only fetch of this Control Plane's approval branch during PR care
           # (the machine identity is not a Control Plane collaborator).
           GARDEN_CONTROL_PLANE_TOKEN: ${{ github.token }}
@@ -444,7 +432,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: s-hiraoku/hiraoku-software-garden
-          ref: v0.12.3
+          ref: v0.13.0
           path: .garden/nursery-cli
           persist-credentials: false
 
@@ -491,7 +479,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: s-hiraoku/hiraoku-software-garden
-          ref: v0.12.3
+          ref: v0.13.0
           path: .garden/nursery-cli
           persist-credentials: false
 

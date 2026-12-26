@@ -44,7 +44,7 @@ PR の世話（`pr-care`、15 分ごと）と Issue の実装（`implement`、30
 
 一回だけ試すときは、Actions → Garden Cloud Worker → Run workflow の `agent` に名前を入れます。
 
-新しいエージェントを足すときは、各ガーデンの `garden.toml` に `[agents.<名前>]` を書き、`worker.yml` の `env` に認証のシークレットを渡す行を足します。従量課金の API キーを登録すると、契約の枠ではなく API の料金がかかることがあります。
+新しいエージェントを足すときは、各ガーデンの `garden.toml` に `[agents.<名前>]` を書き、`worker.yml` の `env` に認証のシークレットを渡す行を足します。従量課金の API キーには対応しません。登録しても、エージェントには渡りません。
 
 ### 出来事を Muse と dots に知らせる
 

@@ -1,18 +1,12 @@
 # Software Garden Control Plane catalog
 [hub]
 id = "hiraoku-hub"
-nursery_ref = "v0.12.3"
+nursery_ref = "v0.13.0"
 
 # クラウドワーカー（MVP-11）。worker.yml が承認ブランチ上のこの設定を読む。
 [worker]
 runner_id = "cloud-ci"
 default_agent = "claude"          # クラウドで動かすエージェント。全ガーデンに効く（各ガーデンの [agents.*] に定義がある名前）
-max_runtime_sec = 9000          # 各ガーデンの max_duration_sec（5400 秒）より長く、レーンの timeout-minutes（180 分）より短くする
-claim_ttl_sec = 11700           # 着手ロックの期限。レーンが 180 分の上限まで動いても切れない長さ
-max_issues_per_run = 25         # 全レーンの合計
-max_prs_per_run = 5
-daily_cost_usd = 100.0          # API 換算の額。契約の週の枠の 4 割ほどに収め、普段の利用分を残す。動作中の実行は 1 回 20 ドルとして先に差し引く
-daily_max_runs = 100            # 契約の枠で動かすための上限。全リポジトリの実装、PR の世話、見積もりの合計
 trusted_reviewers = []
 care_pr_authors = ["s-hiraoku"]   # Mac のワーカーが作った PR も、クラウドが Merge Ready まで世話する
 
@@ -25,8 +19,8 @@ branch = "garden-state"
 # 元の動きに戻すときは off にする（ナーサリーの worker-cloud.md §3.2）。
 [worker.schedule]
 mode = "on"
-analysis = "agent"              # 着手前に、各 Issue が変えるファイルを見積もる（1 回の実行と数える）
-max_parallel = 25               # 同時に動かすレーンの数（全ガーデンの合計）
+analysis = "agent"              # 着手前に、各 Issue が変えるファイルを見積もる
+max_parallel = 25               # 同時に動かすレーンの数（全ガーデンの合計）。1 回の実行で選ぶ Issue の数にもなる
 max_parallel_per_garden = 3     # 見積もったファイルが重ならない Issue だけを同時に進める
 # 文書ごとの控えを並べた自動更新のファイル。別の文書を直した PR どうしは、そのままマージできる。
 overlap_ignore = ["verification/design/contract.json"]
@@ -46,7 +40,6 @@ runs_on = "github_actions"
 [loops.implement]
 run = "implement"
 every = "30m"
-stale_after = "4h"              # 1 回の実行が 3 時間近く続いても、止まったと知らせない
 schedulers = ["github_actions"]
 runs_on = "github_actions"
 repos = ["hiraoku-agent-base", "hirastack", "kobitokey-studio", "shift-log", "hiraoku-software-garden"]
