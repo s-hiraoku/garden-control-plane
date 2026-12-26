@@ -135,7 +135,8 @@ jobs:
         run: |
           read -r -a ADAPTERS <<< "$PSTACK_ADAPTER"
           for ad in "${ADAPTERS[@]}"; do
-            python3 .garden/nursery-cli/garden.py harness sync --all --adapter "$ad" --apply --force
+            python3 .garden/nursery-cli/garden.py harness sync --name pstack --adapter "$ad" --apply
+            python3 .garden/nursery-cli/garden.py harness sync --name mattpocock-skills --adapter "$ad" --apply --force --force
           done
 
       - name: Preflight cloud worker diagnostics
@@ -324,7 +325,8 @@ jobs:
         run: |
           read -r -a ADAPTERS <<< "$PSTACK_ADAPTER"
           for ad in "${ADAPTERS[@]}"; do
-            python3 .garden/nursery-cli/garden.py harness sync --all --adapter "$ad" --apply --force
+            python3 .garden/nursery-cli/garden.py harness sync --name pstack --adapter "$ad" --apply
+            python3 .garden/nursery-cli/garden.py harness sync --name mattpocock-skills --adapter "$ad" --apply --force --force
           done
 
       - name: Preflight cloud worker diagnostics
