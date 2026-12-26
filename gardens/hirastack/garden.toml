@@ -18,7 +18,7 @@ approval_branch = "main"
 
 [delegation]
 mode = "propose_pr"
-allowed_paths = ["hirastack/**", "tests/**"]
+allowed_paths = ["hirastack/**", "tests/**", ".agents/skills/**", ".claude/skills/**"]
 forbidden_paths = [".garden/**", ".github/workflows/**", "projects/**", "third_party/**"]
 max_retries = 2
 max_duration_sec = 3600
@@ -60,8 +60,8 @@ command = [
   "claude", "-p", "--output-format", "json",
   "--model", "sonnet",
   "--permission-mode", "acceptEdits",
-  "--allowedTools", "Read,Edit,Write,Glob,Grep,Bash(python3 -m unittest:*),Bash(python3 -m hirastack:*),Bash(git diff:*),Bash(git status:*)",
-  "--append-system-prompt", "変更後は `python3 -m unittest discover -s tests` を前面で実行して結果を確かめる（1 分ほどかかる）。許可されていないコマンドを実行できなくても、実装が終わっていれば outcome は completed とし、実行できなかった確認を報告に書く（必須チェックは、このあとガーデンが実行する）。",
+  "--allowedTools", "Read,Edit,Write,Glob,Grep,Agent,Skill,Bash(python3 -m unittest:*),Bash(python3 -m hirastack:*),Bash(git diff:*),Bash(git status:*)",
+  "--append-system-prompt", "変更後は `python3 -m unittest discover -s tests` を前面で実行して結果を確かめる（1 分ほどかかる）。許可されていないコマンドを実行できなくても、実装が終わっていれば outcome は completed とし、実行できなかった確認を報告に書く（必須チェックは、このあとガーデンが実行する）。 実装・検証・形式検証・検証スキル保守では pstack スキル（poteto-mode / create-verification-skill / maintain-verification-skill / create-formal-verification-skill / correct）を活用する。",
 ]
 
 [workflow]

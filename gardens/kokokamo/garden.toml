@@ -18,7 +18,7 @@ approval_branch = "main"
 
 [delegation]
 mode = "propose_pr"
-allowed_paths = ["Package.swift", ".gitignore", "README.md", "LICENSE", "scripts/**", "src/**", "tests/**", "docs/**"]
+allowed_paths = ["Package.swift", ".gitignore", "README.md", "LICENSE", "scripts/**", "src/**", "tests/**", "docs/**", ".agents/skills/**", ".claude/skills/**"]
 forbidden_paths = [".garden/**", ".github/workflows/**", "docs/specs/**"]
 max_retries = 2
 max_duration_sec = 3600
@@ -54,8 +54,8 @@ command = [
   "claude", "-p", "--output-format", "json",
   "--model", "sonnet",
   "--permission-mode", "acceptEdits",
-  "--allowedTools", "Read,Edit,Write,Glob,Grep,Bash(python3 -m unittest:*),Bash(git diff:*),Bash(git status:*)",
-  "--append-system-prompt", "変更後は `git status` や `git diff` で変更範囲が許可パス内に収まっていることを確かめ、テストがある場合は前面で実行する。許可されていないコマンドや macOS 実機が必要な確認を実行できなくても、実装が終わっていれば outcome は completed とし、実行できなかった確認を報告に書く（必須チェックは、このあとガーデンが実行する）。",
+  "--allowedTools", "Read,Edit,Write,Glob,Grep,Agent,Skill,Bash(python3 -m unittest:*),Bash(git diff:*),Bash(git status:*)",
+  "--append-system-prompt", "変更後は `git status` や `git diff` で変更範囲が許可パス内に収まっていることを確かめ、テストがある場合は前面で実行する。許可されていないコマンドや macOS 実機が必要な確認を実行できなくても、実装が終わっていれば outcome は completed とし、実行できなかった確認を報告に書く（必須チェックは、このあとガーデンが実行する）。 実装・検証・形式検証・検証スキル保守では pstack スキル（poteto-mode / create-verification-skill / maintain-verification-skill / create-formal-verification-skill / correct）を活用する。",
 ]
 
 [workflow]
