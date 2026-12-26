@@ -22,7 +22,7 @@ allowed_paths = ["Package.swift", ".gitignore", "src/**", "tests/**", "docs/**"]
 forbidden_paths = [".garden/**", ".github/workflows/**", "docs/specs/**"]
 max_retries = 2
 max_duration_sec = 5400
-max_cost_usd = 5.0
+max_cost_usd = 20.0
 require_checks = ["zero_pollution", "docs_check"]
 
 [checks.zero_pollution]
@@ -67,7 +67,7 @@ command = [
   "--max-turns", "240",
 ]
 timeout_sec = 3600
-max_cost_usd = 4.0
+max_cost_usd = 20.0  # 60 分の作業が途中で切れない額（実績は 1 分 0.1〜0.3 ドルほど）
 
 [workflow]
 # Issue の実装は Mac のワーカー（scripts/mac_worker.sh）が、このエージェントで行う。

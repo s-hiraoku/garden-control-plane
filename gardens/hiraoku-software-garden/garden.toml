@@ -23,7 +23,7 @@ forbidden_paths = [".garden/**", "docs/specs/**", ".github/workflows/**", ".agen
 max_retries = 2
 # エージェント 1 回（最大 3600 秒）と必須チェックが収まる長さ。[worker].max_runtime_sec（9000 秒）より短くする
 max_duration_sec = 5400
-max_cost_usd = 5.0
+max_cost_usd = 20.0
 require_checks = ["formal_verify", "template_gate", "unit_tests"]
 
 [checks.formal_verify]
@@ -81,7 +81,7 @@ command = [
   "--max-turns", "240",
 ]
 timeout_sec = 3600
-max_cost_usd = 4.0
+max_cost_usd = 20.0  # 60 分の作業が途中で切れない額（実績は 1 分 0.1〜0.3 ドルほど）
 
 [workflow]
 # antigravity は Issue #65 で、テストをバックグラウンドで起動したあと
