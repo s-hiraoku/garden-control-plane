@@ -35,7 +35,7 @@ forbidden_paths = [
 ]
 max_retries = 2
 max_duration_sec = 5400
-max_cost_usd = 25.0
+max_cost_usd = 20.0
 require_checks = ["toolchain", "relay_e2e", "typecheck_and_test", "design_contract", "ui_smoke"]
 
 [checks.toolchain]

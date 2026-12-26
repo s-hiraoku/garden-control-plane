@@ -22,7 +22,7 @@ allowed_paths = ["apps/**", "packages/**", "services/**"]
 forbidden_paths = [".garden/**", "docs/specs/**", ".github/workflows/**", "scripts/**"]
 max_retries = 2
 max_duration_sec = 5400
-max_cost_usd = 25.0
+max_cost_usd = 20.0
 require_checks = ["toolchain", "workspace_verify", "ui_smoke"]
 
 [checks.toolchain]

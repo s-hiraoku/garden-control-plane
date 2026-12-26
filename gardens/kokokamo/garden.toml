@@ -22,7 +22,7 @@ allowed_paths = ["Package.swift", ".gitignore", "src/**", "tests/**", "docs/**"]
 forbidden_paths = [".garden/**", ".github/workflows/**", "docs/specs/**"]
 max_retries = 2
 max_duration_sec = 5400
-max_cost_usd = 25.0
+max_cost_usd = 20.0
 require_checks = ["zero_pollution", "docs_check"]
 
 [checks.zero_pollution]
