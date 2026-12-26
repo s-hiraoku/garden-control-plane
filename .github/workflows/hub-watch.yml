@@ -131,7 +131,7 @@ jobs:
 
       - name: Upload External run artifacts
         if: always() && github.event_name != 'pull_request'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: garden-hub-watch-runs
           # 結果の要約だけを残す。エージェントとチェックの出力（steps/）は残さない。
