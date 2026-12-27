@@ -11,10 +11,10 @@ ref = "7a583913eb1b8d1a0ee76753d1a2cf072e7b54f9"
 [[common_harnesses]]
 name = "mattpocock-skills"
 ref = "6f7f7831a625f040a8e06a0e7954826b87ce775a"
-# nursery_ref を harnesses/hirastack.toml を含む版（PR #189 以降）へ上げたら以下を有効化:
-# [[common_harnesses]]
-# name = "hirastack"
-# ref = "0062087c7801db583c44d5211b61c704a4f4df3c"
+
+[[common_harnesses]]
+name = "hirastack"
+ref = "0062087c7801db583c44d5211b61c704a4f4df3c"
 
 [target_harness]
 name = "hirastack-external-harness"
