@@ -81,6 +81,10 @@ if [ "$(git -C "$NURSERY" describe --tags --exact-match 2>/dev/null || true)" !=
   git -C "$NURSERY" checkout --quiet "$REF"
 fi
 
+# ガーデンが必要とする共通ハーネスのスキルを、クラウドと同じくナーサリーが固定した版にそろえる。
+# 足りないまま始めると、着手した Issue がすべて garden:needs-human で止まる。
+python3 "$NURSERY/garden.py" harness sync --all --adapter antigravity --apply >&2
+
 # shellcheck disable=SC2086  # REPOS は ID を空白で並べたもの
 exec python3 "$NURSERY/garden.py" --catalog "$CATALOG" worker --once $REPOS \
   --max-issues 10 --no-watch \
