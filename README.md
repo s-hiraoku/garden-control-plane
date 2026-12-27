@@ -111,7 +111,7 @@ Issue に付けるラベルは、どこで実装する場合も `garden:ready` �
 # 候補の確認だけ（書き込みなし）
 scripts/mac_worker.sh --dry-run
 
-# Mac が受け持つガーデンの garden:ready の Issue を1件実装して PR を出す
+# Mac が受け持つガーデンの garden:ready の Issue を実装して PR を出す
 scripts/mac_worker.sh
 ```
 
@@ -119,6 +119,8 @@ scripts/mac_worker.sh
 
 - 前提の Issue（GitHub の「Blocked by」と、エージェントが本文から読み取ったもの）が完了していない Issue
 - まだマージされていないワーカーの PR と、同じファイルを変える Issue
+
+変えるファイルが重ならない Issue は、Mac でも2件まで同時に実装します。
 
 候補の Issue が1件だけで、ワーカーの PR も開いていないときは、見積もりを省きます。このとき、本文だけに書いた前提は読み取られません。必ず守りたい前提は、GitHub の「Blocked by」に登録してください。
 
