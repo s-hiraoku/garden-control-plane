@@ -7,6 +7,8 @@
 # CI とレビューへの対応はクラウドが引き継ぐ（garden.toml の care_pr_authors）。
 # 順番は、クラウドと同じ実行計画（garden.toml の [worker.schedule]）で決める。前提の Issue が
 # 終わるまで、また同じファイルを変える PR がマージされるまで、次の Issue を待たせる。
+# ファイルが重ならない Issue は、2 件まで同時に実装する。1 件終わると、次をすぐ始める。
+# --max-issues は 1 回の起動で始める数の上限。使い切ったら、次の自動起動が続きを始める。
 # 引数はそのまま `garden worker` に渡る（例: --dry-run）。
 set -eu
 cd "$(dirname "$0")/.."
@@ -40,6 +42,9 @@ loops = catalog.pop("loops", {})
 if local != catalog:
     sys.exit("garden.toml から [worker] と [loops] だけを外せませんでした")
 schedule = cloud_worker.get("schedule", {})
+for key in ("max_parallel", "max_parallel_per_garden"):
+    if schedule.get(key, 1) > 2:
+        schedule[key] = 2  # Mac はメモリが少ないので、同時に実装するのは 2 件まで。
 if schedule.get("mode", "off") != "off":
     # JSON の文字列、数、真偽値、文字列の配列は、そのまま TOML の値になる。
     values = [f"{key} = {json.dumps(value, ensure_ascii=False)}" for key, value in schedule.items()]
@@ -78,5 +83,5 @@ fi
 
 # shellcheck disable=SC2086  # REPOS は ID を空白で並べたもの
 exec python3 "$NURSERY/garden.py" --catalog "$CATALOG" worker --once $REPOS \
-  --max-issues 1 --no-watch \
+  --max-issues 10 --no-watch \
   --clean-clone-cache .garden/clones --json "$@"
