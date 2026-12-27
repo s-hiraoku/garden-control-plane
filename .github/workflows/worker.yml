@@ -412,6 +412,7 @@ jobs:
           path: |
             gardens/*/runs/*/run.json
             gardens/*/runs/*/summary.md
+            gardens/*/runs/*/diagnostics.json
           if-no-files-found: ignore
           retention-days: 30
 
