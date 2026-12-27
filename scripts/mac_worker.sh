@@ -81,6 +81,17 @@ if [ "$(git -C "$NURSERY" describe --tags --exact-match 2>/dev/null || true)" !=
   git -C "$NURSERY" checkout --quiet "$REF"
 fi
 
+# ガーデンが必要とする共通ハーネスのスキルを、クラウドと同じくナーサリーが固定した版にそろえる。
+# 足りないまま始めると、着手した Issue がすべて garden:needs-human で止まる。
+# 手で入れたもの（.garden-*ref の印がないフォルダ）は、手元の変更を消さないように触らない。
+for manifest in "$NURSERY"/harnesses/*.toml; do
+  name="$(basename "$manifest" .toml)"
+  dest="$HOME/.gemini/config/plugins/$name"
+  if [ ! -e "$dest" ] || ls "$dest"/.garden-*ref >/dev/null 2>&1; then
+    python3 "$NURSERY/garden.py" harness sync --name "$name" --adapter antigravity --apply >&2
+  fi
+done
+
 # shellcheck disable=SC2086  # REPOS は ID を空白で並べたもの
 exec python3 "$NURSERY/garden.py" --catalog "$CATALOG" worker --once $REPOS \
   --max-issues 10 --no-watch \
