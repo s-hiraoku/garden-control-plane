@@ -12,7 +12,7 @@ care_pr_authors = ["s-hiraoku"]   # Mac のワーカーが作った PR も、ク
 
 [worker.state]
 backend = "git_branch"
-repository = "s-hiraoku/garden-state"
+repository = "s-hiraoku/garden-journal"
 branch = "garden-state"
 
 # ワーカーが着手の順番を決める計画。on は計画が選んだ Issue だけに着手する。
