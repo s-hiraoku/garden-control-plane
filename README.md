@@ -1,8 +1,8 @@
 # Garden Control Plane (`hiraoku-hub`)
 
-`s-hiraoku/hiraoku-software-garden` (`v0.6.0`) の外部コントロールプレーンリポジトリです。6 リポジトリの承認済み仕様・検証ハーネス・実行履歴を一元管理し、External モードで継続検証および Issue 起点の `propose_pr` 自律育成を行います。
+`s-hiraoku/hiraoku-software-garden` (`v0.6.0`) の外部コントロールプレーンリポジトリです。7 リポジトリの承認済み仕様・検証ハーネス・実行履歴を一元管理し、External モードで継続検証および Issue 起点の `propose_pr` 自律育成を行います。
 
-## 登録リポジトリ（6 件・すべて `propose_pr` 対応）
+## 登録リポジトリ（7 件・すべて `propose_pr` 対応）
 
 | repo | 対象 | 許可パス (`allowed_paths`) | 既定エージェント |
 | --- | --- | --- | --- |
@@ -12,6 +12,7 @@
 | `shift-log` | `s-hiraoku/shift-log` | `apps/**`, `packages/**`, `services/**` | `claude` (`antigravity` / `codex` 併設) |
 | `hiraoku-software-garden` | `s-hiraoku/hiraoku-software-garden` | `src/**`, `tests/**`, `docs/**`, `templates/**` | `claude` (`antigravity` / `codex` 併設) |
 | `kokokamo` | `s-hiraoku/kokokamo` | `Package.swift`, `.gitignore`, `src/**`, `tests/**`, `docs/**` | `antigravity` (`claude` / `codex` 併設) |
+| `tane` | `s-hiraoku/tane` | `bin/**`, `test/**`, `見本/**`, `README.md`, `.claude/skills/**` | `claude` (`antigravity` / `codex` 併設) |
 
 - 毎時の `hub-watch.yml` は `verify`（常に `observe_only`）のみを実行するため、Issue に `garden:ready` を付けてワーカーを起動しない限りコード変更や PR 作成は起きません。
 
@@ -23,7 +24,7 @@
 
 `hiraoku-agent-base` は Node.js と npm の版の完全一致を求めるため、両ワークフローは対象の `main` の `.node-version` と `package.json` から版を読みます。このリポジトリに版を書き写す必要はありません。
 
-`worker.yml` は、着手する Issue を決める `plan`、ガーデンごとに並列で処理する `lane`、結果を記録する `finish` の三つのジョブで動きます。`lane` は、対象を扱う前に依存を取得します。`shift-log` は `gardens/shift-log/harness/prepare_worker.sh`（固定版の pnpm を含む）、`hiraoku-agent-base` と `kobitokey-studio` は `scripts/prepare_npm_worker.sh` を使います。PR の世話のチェックはネットワークのないサンドボックスで動くため、取得済みの依存から復元します。
+`worker.yml` は、着手する Issue を決める `plan`、ガーデンごとに並列で処理する `lane`、結果を記録する `finish` の三つのジョブで動きます。`lane` は、対象を扱う前に依存を取得します。`shift-log` は `gardens/shift-log/harness/prepare_worker.sh`（固定版の pnpm を含む）、`hiraoku-agent-base`、`kobitokey-studio`、`tane` は `scripts/prepare_npm_worker.sh` を使います。PR の世話のチェックはネットワークのないサンドボックスで動くため、取得済みの依存から復元します。
 
 PR の世話（`pr-care`、15 分ごと）と Issue の実装（`implement`、30 分ごと）は、`garden.toml` の `[loops]` に分けて書いた別々の運用ループです。実装が動いている間も PR の世話は待ちません。主に動かすのは対象リポジトリからの起床通知で、定期起動は届かなかった分を拾う保険です。間隔を変えるときは `garden.toml` を直し、`garden loop register <名前> --scheduler github_actions --apply` で `worker.yml` に反映します。登録と直近の実行は `garden loop check` で確かめます。
 
@@ -81,7 +82,7 @@ gh secret set GARDEN_TARGET_TOKEN --repo s-hiraoku/garden-control-plane
 対象リポジトリで Issue を作成し **`garden:ready`** ラベルを付けたうえで、手元から実行します：
 
 ```sh
-# 状態サマリ（全 6 リポジトリ）
+# 状態サマリ（全 7 リポジトリ）
 garden --catalog garden.toml status --no-self --skip-network --json
 
 # 対象リポジトリの garden:ready Issue をドライラン確認
