@@ -312,9 +312,6 @@ jobs:
           if selected kobitokey-studio; then
             scripts/prepare_npm_worker.sh kobitokey-studio "$GARDEN_NODE24_BIN" || failed=1
           fi
-          if selected tane; then
-            scripts/prepare_npm_worker.sh tane "$GARDEN_NODE26_BIN" || failed=1
-          fi
           exit "$failed"
 
       # Common harness skills: set repository variable GARDEN_PSTACK_ADAPTER

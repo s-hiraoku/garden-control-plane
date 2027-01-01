@@ -42,7 +42,7 @@ run = "implement"
 every = "30m"
 schedulers = ["github_actions"]
 runs_on = "github_actions"
-repos = ["hiraoku-agent-base", "hirastack", "kobitokey-studio", "shift-log", "hiraoku-software-garden", "tane"]
+repos = ["hiraoku-agent-base", "hirastack", "kobitokey-studio", "shift-log", "hiraoku-software-garden"]
 
 # ガーデンの出来事を外のエージェントに知らせる（ナーサリーの worker-cloud.md §3.5）。
 # ここに書くのは秘密の名前だけ。値はこのリポジトリの Actions の Secrets に登録する。
@@ -104,10 +104,3 @@ mode = "external"
 remote = "https://github.com/s-hiraoku/kokokamo.git"
 description = "ここかも (kokokamo): 視線でだいたいの場所を絞り、キーでクリックする Mac アプリ"
 garden_dir = "gardens/kokokamo"
-
-
-[repositories.tane]
-mode = "external"
-remote = "https://github.com/s-hiraoku/tane.git"
-description = "tane: 話した内容をアプリの遺伝子（.feature）に書き出すスキルと、その検査ツール"
-garden_dir = "gardens/tane"
